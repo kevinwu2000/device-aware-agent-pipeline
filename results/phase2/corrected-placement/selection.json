@@ -1,0 +1,13 @@
+{
+  "fixed": "5-short-adaptive-raw",
+  "winners": {
+    "sequential": "5-short-adaptive-raw",
+    "two-client": "10-short-fixed-raw",
+    "bursty-1": "5-short-adaptive-raw",
+    "bursty-2.5": "5-short-adaptive-raw"
+  },
+  "dev_seeds": [
+    31,
+    32
+  ]
+}

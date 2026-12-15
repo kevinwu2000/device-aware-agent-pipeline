@@ -1,5 +1,7 @@
 # December 2 placement comparison
 
+The measurements below use the original NPU inference path. The [December 13 audit](DEC13_CORRECTNESS.md) explains the six-point recall gap. The [corrected placement experiment](corrected-placement/README.md) repeats the performance comparison.
+
 The development sweep selected **5-short-adaptive-raw** as the best fixed strategy across four equally weighted workloads. Selection used 56 trials on 60 SQuAD questions. The held-out comparison used 60 trials and 6,000 requests on the same 100 new HotpotQA questions, with three order and arrival seeds.
 
 Each table entry compares two separately executed end-to-end runs on the same workload. Tail latency and throughput changes are the mean of three paired seed-level percentage changes. Positive recall and F1 differences favor the policy. Negative latency differences mean faster responses.

@@ -1,0 +1,24 @@
+{
+  "source_run": "2026-12-14_0110-corrected-placement",
+  "frozen_policy": {
+    "sequential": "gpu",
+    "two-client": "gpu"
+  },
+  "bursty_default": "gpu",
+  "packed_slots": [
+    0,
+    2,
+    4,
+    7
+  ],
+  "packed_width": 10,
+  "boundary_calibration": {
+    "slope": 0.8982693933420645,
+    "intercept": -0.5021730635674411,
+    "radius": 1.102441165808603
+  },
+  "bursty_rates": {
+    "1.0": "gpu",
+    "2.5": "gpu"
+  }
+}

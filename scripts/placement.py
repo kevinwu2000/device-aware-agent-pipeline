@@ -97,7 +97,8 @@ class SplitReranker:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", required=True, choices=["sequential", "two-client", "bursty"])
-    parser.add_argument("--strategy", choices=["policy", "gpu", *OFFLOAD], default="policy")
+    parser.add_argument("--strategy", choices=["policy", "gpu", "npu", *OFFLOAD], default="policy")
+    parser.add_argument("--profile", type=Path, default=PROFILE, help="deployment profile JSON")
     parser.add_argument("--rate", type=float, help="offered requests/s for bursty traffic")
     parser.add_argument("--split", choices=["dev", "eval"], default="dev")
     parser.add_argument("--cohort", type=Path, help="fresh HotpotQA supplement from placement_cohort.py")
@@ -116,11 +117,14 @@ def main():
     if not a.show and a.out is None:
         parser.error("provide --out for a trial, or --show for the decision only")
 
-    profile = json.loads(PROFILE.read_text())
+    profile = json.loads(a.profile.read_text())
     start = perf_counter_ns()
     strategy = a.strategy
     if strategy == "policy":
-        strategy = profile["bursty_default"] if a.scenario == "bursty" else profile["frozen_policy"][a.scenario]
+        if a.scenario == "bursty":
+            strategy = profile.get("bursty_rates", {}).get(str(a.rate), profile["bursty_default"])
+        else:
+            strategy = profile["frozen_policy"][a.scenario]
     lookup_ns = perf_counter_ns() - start
     meta = dict(scenario=a.scenario, requested_strategy=a.strategy, chosen_strategy=strategy,
                 profile=profile["source_run"], selection_ns=lookup_ns, seed=a.seed)
@@ -147,7 +151,7 @@ def main():
         parser.error(f"{a.split} contains only {len(questions)} questions")
     # Choose the same subset in every round, then vary its order with the seed.
     questions = [questions[i] for i in np.random.default_rng(a.seed + 1129).permutation(a.n)]
-    s2 = "GPU" if strategy == "gpu" else "GPU+NPU"
+    s2 = strategy.upper() if strategy in ("gpu", "npu") else "GPU+NPU"
     args = SimpleNamespace(map=f"S1=GPU,S2={s2},S3=GPU", cands=20, topn=3, split=a.split,
                            n=a.n, round=a.seed, seed=a.seed, overlap=False, s3_process="never",
                            max_prompt_len=1024, clients=2 if a.scenario == "two-client" else 1,
@@ -155,7 +159,7 @@ def main():
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open("x") as out, ExitStack() as resources:
         def create(device, batch, seq):
-            if strategy == "gpu":
+            if strategy in ("gpu", "npu"):
                 start = perf_counter()
                 model = Reranker(device, batch=batch, seq=seq)
                 model.score("warmup", ["test"] * batch)

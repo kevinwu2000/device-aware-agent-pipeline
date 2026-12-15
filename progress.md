@@ -6,6 +6,10 @@ what is left. Update it together with `CLAUDE.md` whenever a run finishes or a g
 
 **Status on December 6, 2026.** Phase 1 profiling and the Phase 2 placement evaluation are complete on the ASUS NUC 16 Pro. The final report and supporting measurements are ready for submission.
 
+**December 13 follow-up.** The [NUC correctness audit](results/phase2/DEC13_CORRECTNESS.md) reproduced the original recall loss and verified its correction on the same 100 questions. The original report and timing results refer to the pre-fix implementation.
+
+**December 14 follow-up.** Repeated the placement search after the NPU correction, then ran the frozen workload rule on 48 fresh HotpotQA questions. The rule improved p95 by 3.11% versus all-iGPU but only 0.12% versus fixed 15/5. The prespecified deployment criterion retains all-iGPU. [Workload definitions, selection and results](results/phase2/corrected-placement/README.md)
+
 ## Phase 1 run folders on the NUC
 
 - **P1** = `2026-10-27_155708_wuklab-NUC16_phase1` — stage sweeps + 9-mapping e2e (seq/overlap, 3 rounds).
@@ -40,7 +44,7 @@ The November coverage runs completed the remaining configurations, including the
 
 | Requirement | What we implemented and measured |
 |---|---|
-| Profile-driven placement | The runner reads a frozen profile and selects once before loading the models. Embedding and generation use the iGPU. Exact retrieval uses the CPU. The reranker sends the two longest of 20 pairs to the NPU for one client, the two shortest for two clients, and uses the iGPU for all 20 under Poisson arrivals. [Runner](scripts/placement.py) · [profile](phase2_profile.json) |
+| Profile-driven placement | The runner reads a frozen profile and selects once before loading the models. Embedding and generation use the iGPU. Exact retrieval uses the CPU. The reranker sends the two longest of 20 pairs to the NPU for one client, the two shortest for two clients, and uses the iGPU for all 20 under Poisson arrivals. [Runner](scripts/placement.py) · [original profile](results/phase2/nov29-policy.json) |
 | Fixed baselines | On 60 SQuAD questions, seven fixed implementations covered six split sizes in each of four workloads over two seeds (56 trials). The 15 iGPU / 5 NPU split had the lowest mean relative p95 among placements that met the recall and F1 thresholds in every workload. [Development selection](results/phase2/dec02-fixed-baseline.json) |
 | New questions and concurrent load | The policy, all-iGPU, both fixed 18/2 methods and fixed 15/5 ran on 100 fresh HotpotQA questions with one client, two clients, and Poisson arrivals at 1.0 and 2.5 requests/s. Three paired seeds gave 60 trials and 6,000 timed requests. The analysis verified matched request order and retrieved candidate IDs. [Trial counts and verification](results/phase2/dec02-verification.json) |
 | End-to-end costs | Arrival-to-completion timing includes queueing, CPU search, transfers, concurrent reranking, any iGPU recheck, and generation. The models stay resident throughout a trial. Lookup and model setup are reported separately. With two clients the policy's median startup lookup was 771 ns, mean reranker setup was 7.55 s, and peak process memory was 3.16 GiB. [Grouped measurements](results/phase2/dec02-groups.csv) |

@@ -2,7 +2,13 @@
 
 The project asks when using the NPU alongside the integrated GPU helps an edge RAG application. Phase 1 profiled the three model stages on CPU, iGPU and NPU and measured all 27 whole-stage mappings. Phase 2 first tested choosing a whole-stage placement, then tried dividing one request's 20 reranking candidates across processors. In the split experiments, embedding and generation stay on the iGPU and cosine search runs on the CPU. A split of 18/2 means 18 passages on the iGPU and two on the NPU. The top three passages form the generation context.
 
-## Final result
+The [December 13 correctness audit](DEC13_CORRECTNESS.md) explains the correction to the NPU reranker and the held-out replay. The December 2 study below records the original behavior. Use its archived code snapshot to reproduce those scores.
+
+## Corrected placement result
+
+The [December 14 experiment](corrected-placement/README.md) selected one conditional rule and a fixed comparator after the NPU correction. On three matched evaluation seeds the rule improved mean p95 by 3.11% versus all-iGPU and 0.12% versus fixed 15/5. The checkout defaults to all-iGPU under the preregistered 2% deployment margin. The fresh question IDs, per-placement coverage, executable profiles and verification code are linked in the experiment writeup.
+
+## December 2 result
 
 The final comparison completed **116 trials** on the NUC across the policy and fixed strategies. All six split sizes were screened in all four workloads. The 15 GPU / 5 shortest NPU strategy won the development comparison. On **100 fresh HotpotQA questions**, its Recall@3 fell to **75.5%**. The frozen policy reached **81.5% in every workload**. Relative to that fixed winner, it averaged **2.38% higher throughput** and **0.75% higher p95 response time** across the four equally weighted workloads. Across the three paired seeds, answer F1 improved by 3.8–4.3 percentage points depending on the workload.
 
@@ -19,9 +25,9 @@ The [final report PDF](../../paper/final/final_report.pdf) presents both phases.
 | November 29, scores and quality | Compared identical candidate inputs across devices and batch positions. Development screening found two 18/2 strategies. On 200 new questions, offloading the two shortest passages with two clients raised throughput 1.5% and returned the same top-three set on every question. A four-passage NPU placement preserved recall but increased p95 at both bursty rates. One isolated 5-by-256 diagnostic failed on the NPU; end-to-end 15/5 trials completed. | [Held-out results](nov29-heldout.csv), [device score checks](nov29-device-checks.json), [position selection](nov29-packing.json), [assignment comparisons](nov29-assignment.csv), [trials](nov29-trials.csv) |
 | December 2, integrated policy versus fixed placement | Screened six GPU/NPU split sizes under every workload, froze one fixed comparator across the four workloads, and ran the policy and fixed placements on new HotpotQA questions. | [Final results](DEC02_RESULTS.md), [all trials](dec02-trials.csv), [development selection](dec02-fixed-baseline.json) |
 
-## What the policy does
+## What the original policy does
 
-The [runner](../../scripts/placement.py) chooses once when the workload starts. The [profile](../../phase2_profile.json) stores the two development-selected rules and the fitted score calibration. For sequential traffic the NPU scores the two longest tokenized question–passage pairs, with an iGPU recheck near the third-ranked score. With two closed-loop clients the NPU scores the two shortest pairs. Bursty (Poisson) arrivals use the all-iGPU default. The December 2 experiment evaluates these existing rules without updating them using new test answers.
+The [runner](../../scripts/placement.py) chooses once when the workload starts. The [archived profile](nov29-policy.json) stores the two development-selected rules and the fitted score calibration. For sequential traffic the NPU scores the two longest tokenized question–passage pairs, with an iGPU recheck near the third-ranked score. With two closed-loop clients the NPU scores the two shortest pairs. Bursty (Poisson) arrivals use the all-iGPU default. The December 2 experiment evaluates these existing rules without updating them using new test answers.
 
 The measured response time includes queueing, tokenization, transfers, parallel reranking, any GPU recheck, and generation. A new process loads the models per trial. They remain resident for all measured requests. The December run reused earlier NPU blobs through read-only links and, for part of the run, private copies in the run folder. Persistent iGPU kernel caching was disabled. Shared-disk pressure interrupted the controller once. It resumed from complete trials with the same frozen policy and seeds. Setup times reflect the cache state in each trial. Raw logs report startup separately and record peak process memory. The selection timer measures one lookup per trial. Every request row repeats that value as metadata.
 

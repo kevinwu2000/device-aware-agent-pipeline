@@ -1,0 +1,69 @@
+split,mode,strategy,completed,planned,completed_seeds
+dev,sequential,gpu,2,2,31 32
+dev,sequential,2-short-fixed-raw,2,2,31 32
+dev,sequential,2-long-fixed-boundary,2,2,31 32
+dev,sequential,4-short-packed,2,2,31 32
+dev,sequential,5-short-adaptive-raw,2,2,31 32
+dev,sequential,8-short-fixed-raw,2,2,31 32
+dev,sequential,10-short-fixed-raw,2,2,31 32
+dev,sequential,npu,2,2,31 32
+dev,two-client,gpu,2,2,31 32
+dev,two-client,2-short-fixed-raw,2,2,31 32
+dev,two-client,2-long-fixed-boundary,2,2,31 32
+dev,two-client,4-short-packed,2,2,31 32
+dev,two-client,5-short-adaptive-raw,2,2,31 32
+dev,two-client,8-short-fixed-raw,2,2,31 32
+dev,two-client,10-short-fixed-raw,2,2,31 32
+dev,two-client,npu,2,2,31 32
+dev,bursty-1,gpu,2,2,31 32
+dev,bursty-1,2-short-fixed-raw,2,2,31 32
+dev,bursty-1,2-long-fixed-boundary,2,2,31 32
+dev,bursty-1,4-short-packed,2,2,31 32
+dev,bursty-1,5-short-adaptive-raw,2,2,31 32
+dev,bursty-1,8-short-fixed-raw,2,2,31 32
+dev,bursty-1,10-short-fixed-raw,2,2,31 32
+dev,bursty-1,npu,2,2,31 32
+dev,bursty-2.5,gpu,2,2,31 32
+dev,bursty-2.5,2-short-fixed-raw,2,2,31 32
+dev,bursty-2.5,2-long-fixed-boundary,2,2,31 32
+dev,bursty-2.5,4-short-packed,2,2,31 32
+dev,bursty-2.5,5-short-adaptive-raw,2,2,31 32
+dev,bursty-2.5,8-short-fixed-raw,2,2,31 32
+dev,bursty-2.5,10-short-fixed-raw,2,2,31 32
+dev,bursty-2.5,npu,2,2,31 32
+eval,sequential,gpu,3,3,41 42 43
+eval,sequential,2-short-fixed-raw,3,3,41 42 43
+eval,sequential,2-long-fixed-boundary,3,3,41 42 43
+eval,sequential,4-short-packed,3,3,41 42 43
+eval,sequential,5-short-adaptive-raw,3,3,41 42 43
+eval,sequential,8-short-fixed-raw,3,3,41 42 43
+eval,sequential,10-short-fixed-raw,3,3,41 42 43
+eval,sequential,npu,3,3,41 42 43
+eval,sequential,policy,3,3,41 42 43
+eval,two-client,gpu,3,3,41 42 43
+eval,two-client,2-short-fixed-raw,3,3,41 42 43
+eval,two-client,2-long-fixed-boundary,3,3,41 42 43
+eval,two-client,4-short-packed,3,3,41 42 43
+eval,two-client,5-short-adaptive-raw,3,3,41 42 43
+eval,two-client,8-short-fixed-raw,3,3,41 42 43
+eval,two-client,10-short-fixed-raw,3,3,41 42 43
+eval,two-client,npu,3,3,41 42 43
+eval,two-client,policy,3,3,41 42 43
+eval,bursty-1,gpu,3,3,41 42 43
+eval,bursty-1,2-short-fixed-raw,3,3,41 42 43
+eval,bursty-1,2-long-fixed-boundary,3,3,41 42 43
+eval,bursty-1,4-short-packed,3,3,41 42 43
+eval,bursty-1,5-short-adaptive-raw,3,3,41 42 43
+eval,bursty-1,8-short-fixed-raw,3,3,41 42 43
+eval,bursty-1,10-short-fixed-raw,3,3,41 42 43
+eval,bursty-1,npu,3,3,41 42 43
+eval,bursty-1,policy,3,3,41 42 43
+eval,bursty-2.5,gpu,3,3,41 42 43
+eval,bursty-2.5,2-short-fixed-raw,3,3,41 42 43
+eval,bursty-2.5,2-long-fixed-boundary,3,3,41 42 43
+eval,bursty-2.5,4-short-packed,3,3,41 42 43
+eval,bursty-2.5,5-short-adaptive-raw,3,3,41 42 43
+eval,bursty-2.5,8-short-fixed-raw,3,3,41 42 43
+eval,bursty-2.5,10-short-fixed-raw,3,3,41 42 43
+eval,bursty-2.5,npu,3,3,41 42 43
+eval,bursty-2.5,policy,3,3,41 42 43

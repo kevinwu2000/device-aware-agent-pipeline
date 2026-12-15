@@ -1,0 +1,57 @@
+{
+  "development_fixed": "5-short-adaptive-raw",
+  "development_choices": {
+    "sequential": "5-short-adaptive-raw",
+    "two-client": "10-short-fixed-raw",
+    "bursty-1": "5-short-adaptive-raw",
+    "bursty-2.5": "5-short-adaptive-raw"
+  },
+  "completed_primary_seeds": [
+    41,
+    42,
+    43
+  ],
+  "heldout_rule_checks": [
+    {
+      "candidate": "policy",
+      "baseline": "gpu",
+      "per_seed_mean_p95_pct": {
+        "41": -2.1030441392411223,
+        "42": -3.5114007201396484,
+        "43": -3.7124296397800487
+      },
+      "quality_ok": true,
+      "passes": true
+    },
+    {
+      "candidate": "policy",
+      "baseline": "5-short-adaptive-raw",
+      "per_seed_mean_p95_pct": {
+        "41": -0.9700790670638892,
+        "42": 0.1472352680257527,
+        "43": 0.4772674260413834
+      },
+      "quality_ok": true,
+      "passes": false
+    },
+    {
+      "candidate": "5-short-adaptive-raw",
+      "baseline": "gpu",
+      "per_seed_mean_p95_pct": {
+        "41": -1.109421965917126,
+        "42": -3.6318636536761786,
+        "43": -4.173400009076994
+      },
+      "quality_ok": true,
+      "passes": false
+    }
+  ],
+  "recommended": "gpu",
+  "counts": {
+    "dev": 64,
+    "eval": 108
+  },
+  "timed_requests": 7232,
+  "matched_candidates_and_order": true,
+  "incomplete_files": []
+}

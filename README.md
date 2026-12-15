@@ -10,10 +10,14 @@ Query → S1 embed → vector search → S2 rerank → S3 generate
 |---|---|---|
 | S1 | bge-small-en-v1.5 | OpenVINO FP16, static shape `[b, 64]` |
 | Search | exact cosine similarity (numpy, CPU, about 4 ms) | not a placement choice |
-| S2 | bge-reranker-base | OpenVINO FP16, 256-token static shapes in the final policy. The adaptive 15/5 baseline also uses 128-token shapes. |
+| S2 | bge-reranker-base | OpenVINO FP16, 256-token static shapes. Adaptive 15/5 can use 128 tokens when its assigned pairs fit. |
 | S3 | Qwen2.5-1.5B-Instruct | OpenVINO INT4, symmetric channel-wise |
 
-**Status:** Both phases have run on the ASUS NUC 16 Pro. Phase 1 assigned each whole model to one device and found all-iGPU fastest for sequential requests. In Phase 2 the runner picks a placement when the workload starts and can split the reranker's 20 candidates between the iGPU and NPU. On 100 fresh HotpotQA questions, the policy reached **81.5%** supporting-passage recall versus **75.5%** for the best fixed split chosen on development data. Across four equally weighted workloads it had **2.38% higher throughput** and **0.75% higher p95** response time than that split.
+**December 2 submission.** Both phases have run on the ASUS NUC 16 Pro. Phase 1 assigned each whole model to one device and found all-iGPU fastest for sequential requests. In Phase 2 the runner picks a placement when the workload starts and can split the reranker's 20 candidates between the iGPU and NPU. On 100 fresh HotpotQA questions, the policy reached **81.5%** supporting-passage recall versus **75.5%** for the best fixed split chosen on development data. Across four equally weighted workloads it had **2.38% higher throughput** and **0.75% higher p95** response time than that split.
+
+A [December 13 correctness audit](results/phase2/DEC13_CORRECTNESS.md) traced the original 15/5 recall loss to the compiled NPU reranker path. The corrected split matched all-iGPU on the 100 held-out questions. The published timing comparison used the original implementation.
+
+**Corrected placement result, December 14.** Testing eight placements in four workloads selected adaptive 15/5 for one client and both Poisson rates, and 10/10 for two clients. On fresh questions this policy lowered p95 by 3.11% versus all-iGPU and 0.12% versus fixed 15/5, averaged equally across workloads and seeds. The conservative deployment rule retains all-iGPU. The tested conditional alternative can be run with `--profile results/phase2/corrected-placement/frozen.json`. [Selection matrix, held-out comparisons and reproduction](results/phase2/corrected-placement/README.md)
 
 ## Final report and supporting results
 
@@ -48,9 +52,9 @@ Sequential end-to-end runs on 100 SQuAD dev questions (20 candidates, top-3 pass
 - Concurrent NPU reranking slowed iGPU decoding by 58% in both the thread and process controls, consistent with contention for shared hardware resources.
 - Quality differences come from 100 questions and have no confidence intervals. Energy was not measured.
 
-## Phase 2 results: workload-aware placement
+## December 2 results: original workload-aware placement
 
-Phase 2 keeps embedding and generation on the iGPU and exact search on the CPU, and decides where the reranker scores its 20 candidate passages. A split of 18/2 means 18 passages on the iGPU and two on the NPU; the top three passages form the generation context. [`scripts/placement.py`](scripts/placement.py) chooses once per workload, before model initialization, using the rules and score calibration frozen in [`phase2_profile.json`](phase2_profile.json).
+Phase 2 keeps embedding and generation on the iGPU and exact search on the CPU, and decides where the reranker scores its 20 candidate passages. A split of 18/2 means 18 passages on the iGPU and two on the NPU; the top three passages form the generation context. [`scripts/placement.py`](scripts/placement.py) chooses once per workload, before model initialization, using the rules and score calibration frozen in [the November profile](results/phase2/nov29-policy.json).
 
 | Scenario | Reranking placement chosen by the policy |
 |---|---|
@@ -58,7 +62,7 @@ Phase 2 keeps embedding and generation on the iGPU and exact search on the CPU, 
 | Two closed-loop clients (`two-client`) | Send the two shortest pairs to the NPU and the other 18 to the iGPU. Merge the scores in original candidate order. |
 | Poisson arrivals (`bursty`) | Keep all 20 passages on the iGPU. |
 
-**Final comparison (December 2).** A development sweep of seven fixed strategies, all-iGPU plus six split sizes (56 trials, 60 SQuAD questions) selected **15 GPU / 5 shortest NPU** (`5-short-adaptive-raw`) as the best single fixed strategy. The policy and the fixed strategies then ran 60 held-out trials (6,000 requests) on 100 new HotpotQA questions with three paired order/arrival seeds. Changes below are policy minus that fixed winner; negative p95 changes are faster.
+**Final comparison (December 2).** A development sweep of seven fixed strategies, all-iGPU plus six split implementations (56 trials, 60 SQuAD questions) selected **15 GPU / 5 shortest NPU** (`5-short-adaptive-raw`) as the best single fixed strategy. The policy and the fixed strategies then ran 60 held-out trials (6,000 requests) on 100 new HotpotQA questions with three paired order/arrival seeds. Changes below are policy minus that fixed winner; negative p95 changes are faster.
 
 | Workload | Policy reranking | p95 change | Throughput change | Recall@3 change | Answer F1 change |
 |---|---|---:|---:|---:|---:|
@@ -172,7 +176,7 @@ python3 scripts/placement.py --scenario two-client --show
 python3 scripts/placement.py --scenario bursty --rate 2.5 --show
 ```
 
-Run one trial on the NUC, either with the policy or with a fixed strategy (`gpu`, `2-short-fixed-raw`, `2-long-fixed-boundary`, `4-short-packed`, `5-short-adaptive-raw`, `8-short-fixed-raw`, `10-short-fixed-raw`):
+Run one trial on the NUC, either with the policy or with a fixed strategy (`gpu`, `npu`, `2-short-fixed-raw`, `2-long-fixed-boundary`, `4-short-packed`, `5-short-adaptive-raw`, `8-short-fixed-raw`, `10-short-fixed-raw`):
 
 ```bash
 .venv/bin/python scripts/placement.py --scenario two-client --strategy policy --seed 11 --out <new-file>.jsonl

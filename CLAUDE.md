@@ -32,11 +32,19 @@ so nothing lands in `~/.cache/huggingface`.
 
 ## Current handoff (December 5, 2026)
 
-The final comparison is complete. The [placement runner](scripts/placement.py) keeps embedding and generation on the iGPU and retrieval on the CPU. For one client it offloads the two longest reranking pairs to the NPU and rechecks scores near the cutoff. For two clients it offloads the two shortest. Both Poisson workloads use all-iGPU reranking. The [frozen profile](phase2_profile.json) stores those choices and the score calibration.
+In the December 2 comparison, the [placement runner](scripts/placement.py) keeps embedding and generation on the iGPU and retrieval on the CPU. For one client it offloads the two longest reranking pairs to the NPU and rechecks scores near the cutoff. For two clients it offloads the two shortest. Both Poisson workloads use all-iGPU reranking. The [archived profile](results/phase2/nov29-policy.json) stores those choices and the score calibration.
 
 The campaign comprised 56 development trials and 60 held-out trials. On 100 fresh HotpotQA questions the policy and all-iGPU both achieved 81.5% Recall@3. The development-selected 15/5 split achieved 75.5%. Against 15/5 the policy averaged 2.38% higher throughput and 0.75% longer p95. The [experiment guide](results/phase2/README.md) gives the per-workload comparisons, reproduction commands and original NUC run locations.
 
 The [final report PDF](paper/final/final_report.pdf) includes the GitHub URL on page one. See the [progress tracker](progress.md) for submission status. The notes below preserve the environment and measurements recorded during Phase 1.
+
+## December 13 reranker correction
+
+The NPU reranker folds a single-row XLM-R token-type embedding lookup before compilation. The corrected 15/5 split recovered 81.5% Recall@3 in the original seed-11 held-out workload. See the [hardware audit and regression commands](results/phase2/DEC13_CORRECTNESS.md) before interpreting or repeating the archived comparisons.
+
+## December 14 corrected placement comparison
+
+The default profile uses all-iGPU under the deployment criterion. To reproduce the separately measured scenario candidate, use `--profile results/phase2/corrected-placement/frozen.json`. It chose 15/5 in three workloads and 10/10 for two clients. Its held-out mean p95 was 3.11% lower than all-iGPU and 0.12% lower than fixed 15/5. [Experiment and results](results/phase2/corrected-placement/README.md)
 
 ## Machine facts (verified 2026-10-27, supersede the global file)
 

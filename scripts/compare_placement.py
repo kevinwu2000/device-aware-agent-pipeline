@@ -89,6 +89,9 @@ def main():
                    "--seed", str(seed), "--split", split, "--n", str(n), "--out", str(path)]
             if scenario == "bursty":
                 cmd += ["--rate", mode.split("-")[1]]
+            if tag == "policy":
+                # Reproduce the December 2 workload rule even after the deployment default changes.
+                cmd += ["--profile", str(HERE.parent / "results/phase2/nov29-policy.json")]
             cmd += ["--offset","400"] if split == "dev" else ["--cohort",str(a.cohort.resolve())]
             with (root/"logs"/(name+".log")).open("a") as log:
                 subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=min(360, seconds-10))
