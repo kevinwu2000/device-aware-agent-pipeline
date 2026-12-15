@@ -1,0 +1,57 @@
+{
+  "run": "2026-12-13_2132-score-audit",
+  "questions": 100,
+  "seed": 11,
+  "candidate_ids_match": true,
+  "original_igpu": {
+    "recall": 0.815,
+    "f1": 0.3106903523006247,
+    "em": 0.14,
+    "top3_set_matches_gpu": 100,
+    "top3_order_matches_gpu": 100
+  },
+  "original_split": {
+    "recall": 0.755,
+    "f1": 0.27271116144683605,
+    "em": 0.12,
+    "top3_set_matches_gpu": 71,
+    "top3_order_matches_gpu": 64
+  },
+  "corrected_split": {
+    "recall": 0.815,
+    "f1": 0.3106903523006247,
+    "em": 0.14,
+    "top3_set_matches_gpu": 100,
+    "top3_order_matches_gpu": 100
+  },
+  "duplicate_and_permutation_control": {
+    "base": {
+      "max_duplicate_row_spread": 7.259765625,
+      "max_absolute_difference_vs_igpu": 7.490796208381653
+    },
+    "type": {
+      "max_duplicate_row_spread": 0.0,
+      "max_absolute_difference_vs_igpu": 0.013409614562988281
+    }
+  },
+  "reranker_replay": {
+    "fixed-whole": {
+      "questions": 100,
+      "recall": 0.815,
+      "top3_set_matches_gpu": 100,
+      "top3_order_matches_gpu": 100
+    },
+    "fixed-2-short-fixed-raw": {
+      "questions": 100,
+      "recall": 0.815,
+      "top3_set_matches_gpu": 100,
+      "top3_order_matches_gpu": 100
+    },
+    "fixed-2-long-fixed-boundary": {
+      "questions": 100,
+      "recall": 0.815,
+      "top3_set_matches_gpu": 100,
+      "top3_order_matches_gpu": 100
+    }
+  }
+}

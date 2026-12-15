@@ -48,6 +48,28 @@ def compile_props(device, cold=False):
     return {"NPU_BYPASS_UMD_CACHING": "YES"} if (cold and device == "NPU") else {}
 
 
+def fold_single_token_type_embedding(model):
+    """Broadcast the single XLM-R token-type vector before NPU compilation."""
+    nodes = {node.get_friendly_name(): node for node in model.get_ordered_ops()}
+    gather = nodes.get("__module.roberta.embeddings.token_type_embeddings/aten::embedding/Gather")
+    type_ids = nodes.get("self.roberta.embeddings.token_type_ids")
+    if gather is None or gather.get_type_name() != "Gather" or type_ids is None:
+        return
+    if type_ids.get_type_name() != "Constant" or np.any(type_ids.data):
+        return
+    table = gather.input_value(0).get_node()
+    if table.get_type_name() != "Convert" or table.output(0).get_element_type() != ov.Type.f32:
+        return
+    weights = table.input_value(0).get_node()
+    if weights.get_type_name() != "Constant" or len(weights.shape) != 2 or weights.shape[0] != 1:
+        return
+    # Every valid index selects row zero. Let the embedding addition broadcast
+    # that vector across tokens and batch rows, avoiding the NPU gather path.
+    vector = np.asarray(weights.data, dtype=np.float32).reshape(1, 1, -1)
+    gather.output(0).replace(ov.opset13.constant(vector).output(0))
+    model.validate_nodes_and_infer_types()
+
+
 class Encoder:
     """Static-shape OpenVINO encoder (bge embedding or reranker)."""
 
@@ -58,6 +80,8 @@ class Encoder:
         t = time.perf_counter()
         model = core.read_model(self.path / "openvino_model.xml")
         model.reshape({i.get_any_name(): [batch, seq] for i in model.inputs})
+        if key == "rerank" and device == "NPU":
+            fold_single_token_type_embedding(model)
         self.names = [i.get_any_name() for i in model.inputs]
         self.compiled = core.compile_model(model, device, compile_props(device, cold))
         self.req = self.compiled.create_infer_request()
