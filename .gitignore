@@ -35,3 +35,13 @@ cache/
 runs/
 logs/
 scratch/
+
+# Machine-specific files and generated build output
+/local/
+.env.*
+*.aux
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+/docs/*/*.log
+/docs/*/*.out

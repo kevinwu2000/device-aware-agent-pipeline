@@ -1,0 +1,141 @@
+{
+  "fp16": {
+    "source": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "source_sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+    "args": [
+      "fp16"
+    ],
+    "weights_sha256": "29b14137e7ba0e9401af8481c91b44f132a03493b067c561b567be6fb0b4ac35",
+    "seconds": 15.555345951579511
+  },
+  "i4a128": {
+    "source": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "source_sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+    "args": [
+      "int4",
+      "--ratio",
+      "1.0",
+      "--group-size",
+      "128"
+    ],
+    "weights_sha256": "de3878f47c25c583a476d2f49ae5de1d7337cea15f55da18719a38b6802b1843",
+    "seconds": 19.586209386587143
+  },
+  "i4a64": {
+    "source": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "source_sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+    "args": [
+      "int4",
+      "--ratio",
+      "1.0",
+      "--group-size",
+      "64"
+    ],
+    "weights_sha256": "703bb5a40f12835955d570e69ad478143796aafd1e6e2beb32c7f1a1dc08b08e",
+    "seconds": 21.497048732824624
+  },
+  "i4acw": {
+    "source": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "source_sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+    "args": [
+      "int4",
+      "--ratio",
+      "1.0",
+      "--group-size",
+      "-1"
+    ],
+    "weights_sha256": "e60ad39c542c75fa61f08a4fb7efe512d0b3ee8893109e60077e57092ea8c2d7",
+    "seconds": 18.737119870260358
+  },
+  "i4full": {
+    "source": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "source_sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+    "args": [
+      "int4",
+      "--ratio",
+      "1.0",
+      "--group-size",
+      "-1",
+      "--sym",
+      "--all-layers"
+    ],
+    "weights_sha256": "d80808108eb31a649b21b0f03f25038d63550a616d0d0e1ec5590ec261c58fa2",
+    "seconds": 18.35115317441523
+  },
+  "i4full128": {
+    "source": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "source_sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+    "args": [
+      "int4",
+      "--ratio",
+      "1.0",
+      "--group-size",
+      "128",
+      "--sym",
+      "--all-layers"
+    ],
+    "weights_sha256": "7b32007a9aca536192d38eecc051b6a04d92c78665414371f7527a03e88b54fb",
+    "seconds": 18.567765626125038
+  },
+  "i4s128": {
+    "source": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "source_sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+    "args": [
+      "int4",
+      "--ratio",
+      "1.0",
+      "--group-size",
+      "128",
+      "--sym"
+    ],
+    "weights_sha256": "c25ff4a4fceb5bd5dd18990abdf601b7008c16f96a3e9a1a51797b43dc1ae113",
+    "seconds": 18.464934449642897
+  },
+  "i4s64": {
+    "source": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "source_sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+    "args": [
+      "int4",
+      "--ratio",
+      "1.0",
+      "--group-size",
+      "64",
+      "--sym"
+    ],
+    "weights_sha256": "a421bc5cb3eb3f83980856c511f7ed39396736a9e8f2b2fd91f294217854da19",
+    "seconds": 18.793457600288093
+  },
+  "i4scw": {
+    "source": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "source_sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+    "args": [
+      "int4",
+      "--ratio",
+      "1.0",
+      "--group-size",
+      "-1",
+      "--sym"
+    ],
+    "weights_sha256": "752fb43430b8532ac5d5d269c38e7ea801defc9d94b7b1ac99c3b30b918c59be",
+    "seconds": 18.47317301016301
+  },
+  "int8": {
+    "source": "Qwen/Qwen2.5-1.5B-Instruct",
+    "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "source_sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+    "args": [
+      "int8"
+    ],
+    "weights_sha256": "f88c2de008a95549368ec6b776610d87fd6686093f8d78c4675ad851ca28fd31",
+    "seconds": 21.683735076338053
+  }
+}

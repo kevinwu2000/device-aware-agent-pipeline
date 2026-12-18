@@ -97,7 +97,10 @@ class SplitReranker:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", required=True, choices=["sequential", "two-client", "bursty"])
-    parser.add_argument("--strategy", choices=["policy", "gpu", "npu", *OFFLOAD], default="policy")
+    parser.add_argument("--strategy", default="policy",
+                        choices=["policy", "gpu", "npu", "compact5", "compact10", "guarded", *OFFLOAD])
+    parser.add_argument("--fixed-output", action="store_true", help="time exactly 32 tokens, ignoring EOS")
+    parser.add_argument("--llm-export", help="optional pinned Qwen variant from hardware.export")
     parser.add_argument("--profile", type=Path, default=PROFILE, help="deployment profile JSON")
     parser.add_argument("--rate", type=float, help="offered requests/s for bursty traffic")
     parser.add_argument("--split", choices=["dev", "eval"], default="dev")
@@ -128,6 +131,10 @@ def main():
     lookup_ns = perf_counter_ns() - start
     meta = dict(scenario=a.scenario, requested_strategy=a.strategy, chosen_strategy=strategy,
                 profile=profile["source_run"], selection_ns=lookup_ns, seed=a.seed)
+    if a.fixed_output:
+        meta.update(fixed_output_tokens=32)
+    if a.llm_export:
+        meta.update(llm_export=a.llm_export)
     if a.show:
         print(json.dumps(meta))
         return
@@ -136,6 +143,15 @@ def main():
     import harness
     from rag_common import Reranker, load_questions
 
+    if a.llm_export:
+        from hardware.export import FORMATS, weights
+        from rag_common import CFG, MODELS
+        if a.llm_export not in FORMATS:
+            parser.error("unknown --llm-export, choose from " + ", ".join(FORMATS))
+        variant = weights(a.llm_export)
+        if not (variant / "export.json").is_file():
+            parser.error("a completed export is required")
+        CFG["models"]["llm"] = str(variant.relative_to(MODELS))
     index_factory = None
     if a.cohort:
         if a.split != "eval":
@@ -151,7 +167,7 @@ def main():
         parser.error(f"{a.split} contains only {len(questions)} questions")
     # Choose the same subset in every round, then vary its order with the seed.
     questions = [questions[i] for i in np.random.default_rng(a.seed + 1129).permutation(a.n)]
-    s2 = strategy.upper() if strategy in ("gpu", "npu") else "GPU+NPU"
+    s2 = "GPU+NPU" if strategy in OFFLOAD else ("NPU" if strategy == "npu" else "GPU")
     args = SimpleNamespace(map=f"S1=GPU,S2={s2},S3=GPU", cands=20, topn=3, split=a.split,
                            n=a.n, round=a.seed, seed=a.seed, overlap=False, s3_process="never",
                            max_prompt_len=1024, clients=2 if a.scenario == "two-client" else 1,
@@ -159,6 +175,11 @@ def main():
     a.out.parent.mkdir(parents=True, exist_ok=True)
     with a.out.open("x") as out, ExitStack() as resources:
         def create(device, batch, seq):
+            if strategy in ("compact5", "compact10", "guarded"):
+                from hardware.compact import CompactReranker
+                if strategy == "guarded":
+                    return CompactReranker(guarded=True)
+                return CompactReranker(int(strategy.removeprefix("compact")))
             if strategy in ("gpu", "npu"):
                 start = perf_counter()
                 model = Reranker(device, batch=batch, seq=seq)
@@ -169,11 +190,17 @@ def main():
             return SplitReranker(strategy, profile, pool, Reranker)
 
         def emit(row):
+            if a.fixed_output and not row.get("summary"):
+                if row["out_tokens"] != 32:
+                    raise ValueError("Unexpected token count in timing control")
+                # Text after EOS is not an answer. Exclude it from quality evaluation.
+                for key in ("pred", "em", "f1"):
+                    row.pop(key)
             out.write(json.dumps({**row, **meta}) + "\n")
             out.flush()
 
         harness.e2e(args, emit, reranker_factory=create, questions=questions,
-                    index_factory=index_factory, trace_ranking=True)
+                    index_factory=index_factory, trace_ranking=True, fixed_output=a.fixed_output)
 
 
 if __name__ == "__main__":

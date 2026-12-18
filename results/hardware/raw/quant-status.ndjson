@@ -1,0 +1,25 @@
+{"name": "gpu-i4acw-0", "cmd": ["-m", "hardware.quant", "gpu-i4acw-0.ndjson", "--model", "i4acw", "--round", "0", "--stress", "--fixture", "fixture.ndjson"], "code": 0, "duration": 36.693238973617554}
+{"name": "gpu-i4scw-0", "cmd": ["-m", "hardware.quant", "gpu-i4scw-0.ndjson", "--model", "i4scw", "--round", "0", "--stress", "--fixture", "fixture.ndjson"], "code": 0, "duration": 35.952576875686646}
+{"name": "gpu-int8-0", "cmd": ["-m", "hardware.quant", "gpu-int8-0.ndjson", "--model", "int8", "--round", "0", "--stress", "--fixture", "fixture.ndjson"], "code": 0, "duration": 36.357471227645874}
+{"name": "gpu-fp16-0", "cmd": ["-m", "hardware.quant", "gpu-fp16-0.ndjson", "--model", "fp16", "--round", "0", "--stress", "--fixture", "fixture.ndjson"], "code": 0, "duration": 54.99722242355347}
+{"name": "gpu-i4s128-0", "cmd": ["-m", "hardware.quant", "gpu-i4s128-0.ndjson", "--model", "i4s128", "--round", "0", "--stress", "--fixture", "fixture.ndjson"], "code": 0, "duration": 28.613155364990234}
+{"name": "gpu-i4s64-0", "cmd": ["-m", "hardware.quant", "gpu-i4s64-0.ndjson", "--model", "i4s64", "--round", "0", "--stress", "--fixture", "fixture.ndjson"], "code": 0, "duration": 30.530073404312134}
+{"name": "gpu-i4a128-0", "cmd": ["-m", "hardware.quant", "gpu-i4a128-0.ndjson", "--model", "i4a128", "--round", "0", "--stress", "--fixture", "fixture.ndjson"], "code": 0, "duration": 31.1380877494812}
+{"name": "gpu-i4a64-0", "cmd": ["-m", "hardware.quant", "gpu-i4a64-0.ndjson", "--model", "i4a64", "--round", "0", "--stress", "--fixture", "fixture.ndjson"], "code": 0, "duration": 33.297751665115356}
+{"name": "gpu-i4acw-1", "cmd": ["-m", "hardware.quant", "gpu-i4acw-1.ndjson", "--model", "i4acw", "--round", "1", "--stress"], "code": 0, "duration": 21.82134509086609}
+{"name": "gpu-i4s128-1", "cmd": ["-m", "hardware.quant", "gpu-i4s128-1.ndjson", "--model", "i4s128", "--round", "1", "--stress"], "code": 0, "duration": 22.01949644088745}
+{"name": "gpu-fp16-1", "cmd": ["-m", "hardware.quant", "gpu-fp16-1.ndjson", "--model", "fp16", "--round", "1", "--stress"], "code": 0, "duration": 39.563568353652954}
+{"name": "gpu-i4a128-1", "cmd": ["-m", "hardware.quant", "gpu-i4a128-1.ndjson", "--model", "i4a128", "--round", "1", "--stress"], "code": 0, "duration": 22.774474382400513}
+{"name": "gpu-int8-1", "cmd": ["-m", "hardware.quant", "gpu-int8-1.ndjson", "--model", "int8", "--round", "1", "--stress"], "code": 0, "duration": 27.72862148284912}
+{"name": "gpu-i4a64-1", "cmd": ["-m", "hardware.quant", "gpu-i4a64-1.ndjson", "--model", "i4a64", "--round", "1", "--stress"], "code": 0, "duration": 24.26846981048584}
+{"name": "gpu-i4s64-1", "cmd": ["-m", "hardware.quant", "gpu-i4s64-1.ndjson", "--model", "i4s64", "--round", "1", "--stress"], "code": 0, "duration": 22.87192392349243}
+{"name": "gpu-i4scw-1", "cmd": ["-m", "hardware.quant", "gpu-i4scw-1.ndjson", "--model", "i4scw", "--round", "1", "--stress"], "code": 0, "duration": 21.26516890525818}
+{"name": "gpu-i4scw-2", "cmd": ["-m", "hardware.quant", "gpu-i4scw-2.ndjson", "--model", "i4scw", "--round", "2", "--stress"], "code": 0, "duration": 21.27036762237549}
+{"name": "gpu-i4s128-2", "cmd": ["-m", "hardware.quant", "gpu-i4s128-2.ndjson", "--model", "i4s128", "--round", "2", "--stress"], "code": 0, "duration": 22.022359132766724}
+{"name": "gpu-i4a128-2", "cmd": ["-m", "hardware.quant", "gpu-i4a128-2.ndjson", "--model", "i4a128", "--round", "2", "--stress"], "code": 0, "duration": 22.876725435256958}
+{"name": "gpu-i4s64-2", "cmd": ["-m", "hardware.quant", "gpu-i4s64-2.ndjson", "--model", "i4s64", "--round", "2", "--stress"], "code": 0, "duration": 22.921929359436035}
+{"name": "gpu-int8-2", "cmd": ["-m", "hardware.quant", "gpu-int8-2.ndjson", "--model", "int8", "--round", "2", "--stress"], "code": 0, "duration": 27.0847327709198}
+{"name": "gpu-fp16-2", "cmd": ["-m", "hardware.quant", "gpu-fp16-2.ndjson", "--model", "fp16", "--round", "2", "--stress"], "code": 0, "duration": 39.55325770378113}
+{"name": "gpu-i4acw-2", "cmd": ["-m", "hardware.quant", "gpu-i4acw-2.ndjson", "--model", "i4acw", "--round", "2", "--stress"], "code": 0, "duration": 21.663426160812378}
+{"name": "gpu-i4a64-2", "cmd": ["-m", "hardware.quant", "gpu-i4a64-2.ndjson", "--model", "i4a64", "--round", "2", "--stress"], "code": 0, "duration": 24.326863050460815}
+{"name": "cpu", "cmd": ["-m", "hardware.quant", "cpu.ndjson", "--device", "CPU", "--reps", "3"], "code": 0, "duration": 21.371432304382324}

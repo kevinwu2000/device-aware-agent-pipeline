@@ -1,0 +1,250 @@
+{"kind": "logits", "name": "fp16", "case": 0, "cosine": 1.0, "rmse": 0.0, "top1": 4254, "ref": 4254, "overlap10": 10}
+{"kind": "specialization", "name": "fp16", "cosine": 1.0, "rmse": 0.0, "top1": 4254, "ref": 4254, "overlap10": 10}
+{"kind": "logits", "name": "fp16", "case": 1, "cosine": 1.0, "rmse": 0.0, "top1": 7519, "ref": 7519, "overlap10": 10}
+{"kind": "logits", "name": "fp16", "case": 2, "cosine": 1.0000000000000002, "rmse": 0.0, "top1": 57151, "ref": 57151, "overlap10": 10}
+{"kind": "logits", "name": "fp16", "case": 3, "cosine": 1.0000000000000002, "rmse": 0.0, "top1": 71024, "ref": 71024, "overlap10": 10}
+{"kind": "logits", "name": "fp16", "case": 4, "cosine": 0.9999999999999999, "rmse": 0.0, "top1": 68292, "ref": 68292, "overlap10": 10}
+{"kind": "logits", "name": "fp16", "case": 5, "cosine": 1.0000000000000002, "rmse": 0.0, "top1": 38364, "ref": 38364, "overlap10": 10}
+{"kind": "logits", "name": "fp16", "case": 6, "cosine": 1.0000000000000002, "rmse": 0.0, "top1": 11044, "ref": 11044, "overlap10": 10}
+{"kind": "logits", "name": "fp16", "case": 7, "cosine": 1.0, "rmse": 0.0, "top1": 13374, "ref": 13374, "overlap10": 10}
+{"kind": "logits", "name": "fp16", "case": 8, "cosine": 1.0000000000000002, "rmse": 0.0, "top1": 26464, "ref": 26464, "overlap10": 10}
+{"kind": "logits", "name": "fp16", "case": 9, "cosine": 1.0000000000000002, "rmse": 0.0, "top1": 13374, "ref": 13374, "overlap10": 10}
+{"kind": "logits", "name": "fp16", "case": 10, "cosine": 1.0, "rmse": 0.0, "top1": 220, "ref": 220, "overlap10": 10}
+{"kind": "logits", "name": "fp16", "case": 11, "cosine": 1.0000000000000002, "rmse": 0.0, "top1": 8751, "ref": 8751, "overlap10": 10}
+{"kind": "logits", "name": "fp16", "case": 12, "cosine": 1.0, "rmse": 0.0, "top1": 33438, "ref": 33438, "overlap10": 10}
+{"kind": "logits", "name": "fp16", "case": 13, "cosine": 0.9999999999999998, "rmse": 0.0, "top1": 5540, "ref": 5540, "overlap10": 10}
+{"kind": "logits", "name": "fp16", "case": 14, "cosine": 0.9999999999999999, "rmse": 0.0, "top1": 28417, "ref": 28417, "overlap10": 10}
+{"kind": "logits", "name": "fp16", "case": 15, "cosine": 1.0, "rmse": 0.0, "top1": 576, "ref": 576, "overlap10": 10}
+{"kind": "layer_profile", "name": "fp16", "ops": [["Convert_148484", "Convert", "reorder_data_fast_b1__f32", 321.0, 8.0], ["Parameter_147229", "Parameter", "wait_for_events__f32", 0.0, 0.0], ["Result_147230", "Result", "jit:gemm:any__f16", 6128.0, 0.0]]}
+{"kind": "layer", "name": "fp16", "rep": 0, "ops": 676457349120, "ns": 189790644}
+{"kind": "layer", "name": "fp16", "rep": 1, "ops": 676457349120, "ns": 188097186}
+{"kind": "layer", "name": "fp16", "rep": 2, "ops": 676457349120, "ns": 187321111}
+{"kind": "layer", "name": "fp16", "rep": 3, "ops": 676457349120, "ns": 186855392}
+{"kind": "layer", "name": "fp16", "rep": 4, "ops": 676457349120, "ns": 186546213}
+{"kind": "layer", "name": "fp16", "rep": 5, "ops": 676457349120, "ns": 186719506}
+{"kind": "layer", "name": "fp16", "rep": 6, "ops": 676457349120, "ns": 186230531}
+{"kind": "logits", "name": "int8", "case": 0, "cosine": 0.9971925246863149, "rmse": 0.2243185719315267, "top1": 4254, "ref": 4254, "overlap10": 10}
+{"kind": "specialization", "name": "int8", "cosine": 0.9992616541201034, "rmse": 0.11304059657722879, "top1": 4254, "ref": 4254, "overlap10": 10}
+{"kind": "logits", "name": "int8", "case": 1, "cosine": 0.9980403200183361, "rmse": 0.21054888087719226, "top1": 7519, "ref": 7519, "overlap10": 10}
+{"kind": "logits", "name": "int8", "case": 2, "cosine": 0.9994532354257878, "rmse": 0.21836299374705406, "top1": 57151, "ref": 57151, "overlap10": 9}
+{"kind": "logits", "name": "int8", "case": 3, "cosine": 0.9986443133576347, "rmse": 0.15978320966277215, "top1": 71024, "ref": 71024, "overlap10": 9}
+{"kind": "logits", "name": "int8", "case": 4, "cosine": 0.9973365999245749, "rmse": 0.24004995171381346, "top1": 68292, "ref": 68292, "overlap10": 8}
+{"kind": "logits", "name": "int8", "case": 5, "cosine": 0.9976759022252606, "rmse": 0.21961978751259617, "top1": 38364, "ref": 38364, "overlap10": 9}
+{"kind": "logits", "name": "int8", "case": 6, "cosine": 0.9986491845118977, "rmse": 0.15883275763554117, "top1": 11044, "ref": 11044, "overlap10": 10}
+{"kind": "logits", "name": "int8", "case": 7, "cosine": 0.9972334837164604, "rmse": 0.23685068617463045, "top1": 13374, "ref": 13374, "overlap10": 10}
+{"kind": "logits", "name": "int8", "case": 8, "cosine": 0.9981237588948713, "rmse": 0.24485570730762712, "top1": 26464, "ref": 26464, "overlap10": 9}
+{"kind": "logits", "name": "int8", "case": 9, "cosine": 0.9978985203092914, "rmse": 0.20591082652272472, "top1": 13374, "ref": 13374, "overlap10": 9}
+{"kind": "logits", "name": "int8", "case": 10, "cosine": 0.9971059101332382, "rmse": 0.23253394107189396, "top1": 220, "ref": 220, "overlap10": 10}
+{"kind": "logits", "name": "int8", "case": 11, "cosine": 0.997408558032638, "rmse": 0.23407156106709906, "top1": 8751, "ref": 8751, "overlap10": 10}
+{"kind": "logits", "name": "int8", "case": 12, "cosine": 0.9978542934232808, "rmse": 0.20296371722408232, "top1": 33438, "ref": 33438, "overlap10": 8}
+{"kind": "logits", "name": "int8", "case": 13, "cosine": 0.9991681440623519, "rmse": 0.15885495390354018, "top1": 7297, "ref": 5540, "overlap10": 10}
+{"kind": "logits", "name": "int8", "case": 14, "cosine": 0.9982289668299488, "rmse": 0.1913981035693083, "top1": 28417, "ref": 28417, "overlap10": 10}
+{"kind": "logits", "name": "int8", "case": 15, "cosine": 0.9980917214311628, "rmse": 0.1981141825948297, "top1": 68818, "ref": 576, "overlap10": 10}
+{"kind": "layer_profile", "name": "int8", "ops": [["Convert_353945", "Convert", "reorder_data_fast_b1__f32", 321.0, 7.0], ["DynamicQuantize_358820", "DynamicQuantize", "dynamic_quantize_gpu_opt__f16", 175.0, 2.0], ["Parameter_352640", "Parameter", "wait_for_events__f32", 0.0, 0.0], ["Result_352641", "Result", "jit:gemm:any__i8", 3772.0, 0.0]]}
+{"kind": "layer", "name": "int8", "rep": 0, "ops": 676457349120, "ns": 158129244}
+{"kind": "layer", "name": "int8", "rep": 1, "ops": 676457349120, "ns": 138366777}
+{"kind": "layer", "name": "int8", "rep": 2, "ops": 676457349120, "ns": 138959839}
+{"kind": "layer", "name": "int8", "rep": 3, "ops": 676457349120, "ns": 138288307}
+{"kind": "layer", "name": "int8", "rep": 4, "ops": 676457349120, "ns": 139005025}
+{"kind": "layer", "name": "int8", "rep": 5, "ops": 676457349120, "ns": 138413895}
+{"kind": "layer", "name": "int8", "rep": 6, "ops": 676457349120, "ns": 138356685}
+{"kind": "logits", "name": "i4scw", "case": 0, "cosine": 0.792076374775277, "rmse": 1.8881010958931645, "top1": 74293, "ref": 4254, "overlap10": 6}
+{"kind": "specialization", "name": "i4scw", "cosine": 0.9997860841366354, "rmse": 0.05952614987847156, "top1": 74293, "ref": 74293, "overlap10": 10}
+{"kind": "logits", "name": "i4scw", "case": 1, "cosine": 0.8882695834779719, "rmse": 1.5629370201137123, "top1": 7519, "ref": 7519, "overlap10": 6}
+{"kind": "logits", "name": "i4scw", "case": 2, "cosine": 0.9545958705492898, "rmse": 1.9409945871093321, "top1": 57151, "ref": 57151, "overlap10": 5}
+{"kind": "logits", "name": "i4scw", "case": 3, "cosine": 0.8495131057690155, "rmse": 1.7317556860476209, "top1": 6898, "ref": 71024, "overlap10": 6}
+{"kind": "logits", "name": "i4scw", "case": 4, "cosine": 0.8434746584493884, "rmse": 1.7776068913726943, "top1": 41109, "ref": 68292, "overlap10": 5}
+{"kind": "logits", "name": "i4scw", "case": 5, "cosine": 0.8963723900988075, "rmse": 1.419734251350268, "top1": 36569, "ref": 38364, "overlap10": 7}
+{"kind": "logits", "name": "i4scw", "case": 6, "cosine": 0.8618527741346641, "rmse": 1.5651302041170698, "top1": 61333, "ref": 11044, "overlap10": 5}
+{"kind": "logits", "name": "i4scw", "case": 7, "cosine": 0.8446459769527286, "rmse": 1.713973534638166, "top1": 13374, "ref": 13374, "overlap10": 5}
+{"kind": "logits", "name": "i4scw", "case": 8, "cosine": 0.856413342448662, "rmse": 1.9063931275441421, "top1": 6798, "ref": 26464, "overlap10": 7}
+{"kind": "logits", "name": "i4scw", "case": 9, "cosine": 0.8645981555679806, "rmse": 1.5985910909488092, "top1": 13374, "ref": 13374, "overlap10": 5}
+{"kind": "logits", "name": "i4scw", "case": 10, "cosine": 0.8094666587552993, "rmse": 2.0325665006368645, "top1": 220, "ref": 220, "overlap10": 8}
+{"kind": "logits", "name": "i4scw", "case": 11, "cosine": 0.8432094215643545, "rmse": 1.7751432175075603, "top1": 11733, "ref": 8751, "overlap10": 4}
+{"kind": "logits", "name": "i4scw", "case": 12, "cosine": 0.8228479688965533, "rmse": 1.7892651441701224, "top1": 508, "ref": 33438, "overlap10": 5}
+{"kind": "logits", "name": "i4scw", "case": 13, "cosine": 0.8936589612570583, "rmse": 1.7343164092042758, "top1": 12066, "ref": 5540, "overlap10": 7}
+{"kind": "logits", "name": "i4scw", "case": 14, "cosine": 0.8668010987790375, "rmse": 1.8471998591405823, "top1": 28417, "ref": 28417, "overlap10": 5}
+{"kind": "logits", "name": "i4scw", "case": 15, "cosine": 0.8844093857511095, "rmse": 1.5101790596035465, "top1": 68818, "ref": 576, "overlap10": 7}
+{"kind": "layer_profile", "name": "i4scw", "ops": [["Convert_548163", "Convert", "reorder_data_fast_b1__f32", 327.0, 7.0], ["DynamicQuantize_553040", "DynamicQuantize", "dynamic_quantize_gpu_opt__f16", 194.0, 2.0], ["Parameter_546873", "Parameter", "wait_for_events__f32", 0.0, 0.0], ["Result_546874", "Result", "jit:gemm:any__i8", 3641.0, 0.0]]}
+{"kind": "layer", "name": "i4scw", "rep": 0, "ops": 676457349120, "ns": 157632880}
+{"kind": "layer", "name": "i4scw", "rep": 1, "ops": 676457349120, "ns": 140060357}
+{"kind": "layer", "name": "i4scw", "rep": 2, "ops": 676457349120, "ns": 138366054}
+{"kind": "layer", "name": "i4scw", "rep": 3, "ops": 676457349120, "ns": 137336669}
+{"kind": "layer", "name": "i4scw", "rep": 4, "ops": 676457349120, "ns": 137348558}
+{"kind": "layer", "name": "i4scw", "rep": 5, "ops": 676457349120, "ns": 136833461}
+{"kind": "layer", "name": "i4scw", "rep": 6, "ops": 676457349120, "ns": 136183980}
+{"kind": "logits", "name": "i4acw", "case": 0, "cosine": 0.8122102100614454, "rmse": 1.8109186576875922, "top1": 21891, "ref": 4254, "overlap10": 6}
+{"kind": "specialization", "name": "i4acw", "cosine": 0.9997404192754948, "rmse": 0.06690341851415393, "top1": 21891, "ref": 21891, "overlap10": 9}
+{"kind": "logits", "name": "i4acw", "case": 1, "cosine": 0.8559948466487468, "rmse": 2.321768299180719, "top1": 7519, "ref": 7519, "overlap10": 6}
+{"kind": "logits", "name": "i4acw", "case": 2, "cosine": 0.9645629685290111, "rmse": 1.9579485726487613, "top1": 57151, "ref": 57151, "overlap10": 8}
+{"kind": "logits", "name": "i4acw", "case": 3, "cosine": 0.8190838165222247, "rmse": 2.251095551364447, "top1": 6898, "ref": 71024, "overlap10": 7}
+{"kind": "logits", "name": "i4acw", "case": 4, "cosine": 0.8352365994772185, "rmse": 1.9091378391667342, "top1": 41109, "ref": 68292, "overlap10": 3}
+{"kind": "logits", "name": "i4acw", "case": 5, "cosine": 0.8539015229208006, "rmse": 1.7755970660085383, "top1": 330, "ref": 38364, "overlap10": 4}
+{"kind": "logits", "name": "i4acw", "case": 6, "cosine": 0.7973185401013915, "rmse": 2.0500908535844666, "top1": 3757, "ref": 11044, "overlap10": 5}
+{"kind": "logits", "name": "i4acw", "case": 7, "cosine": 0.854533813694149, "rmse": 1.6774181550586083, "top1": 13374, "ref": 13374, "overlap10": 8}
+{"kind": "logits", "name": "i4acw", "case": 8, "cosine": 0.9128956307541303, "rmse": 1.5044613806345064, "top1": 6798, "ref": 26464, "overlap10": 9}
+{"kind": "logits", "name": "i4acw", "case": 9, "cosine": 0.8135518246726169, "rmse": 2.0319353208515354, "top1": 35844, "ref": 13374, "overlap10": 5}
+{"kind": "logits", "name": "i4acw", "case": 10, "cosine": 0.761624930338559, "rmse": 2.4865468690768004, "top1": 220, "ref": 220, "overlap10": 6}
+{"kind": "logits", "name": "i4acw", "case": 11, "cosine": 0.8375464268704336, "rmse": 1.9185046030421862, "top1": 11733, "ref": 8751, "overlap10": 5}
+{"kind": "logits", "name": "i4acw", "case": 12, "cosine": 0.7559011824625878, "rmse": 2.1755976961379355, "top1": 6527, "ref": 33438, "overlap10": 6}
+{"kind": "logits", "name": "i4acw", "case": 13, "cosine": 0.9086972133118586, "rmse": 1.6600583654404026, "top1": 7297, "ref": 5540, "overlap10": 8}
+{"kind": "logits", "name": "i4acw", "case": 14, "cosine": 0.9092265049702601, "rmse": 1.4254176808372747, "top1": 28417, "ref": 28417, "overlap10": 6}
+{"kind": "logits", "name": "i4acw", "case": 15, "cosine": 0.888653301851277, "rmse": 1.5693542618966103, "top1": 576, "ref": 576, "overlap10": 6}
+{"kind": "layer_profile", "name": "i4acw", "ops": [["Convert_752411", "Convert", "reorder_data_fast_b1__f32", 327.0, 8.0], ["DynamicQuantize_757290", "DynamicQuantize", "dynamic_quantize_gpu_opt__f16", 194.0, 6.0], ["Parameter_751106", "Parameter", "wait_for_events__f32", 0.0, 0.0], ["Result_751107", "Result", "jit:gemm:any__i8", 4035.0, 0.0]]}
+{"kind": "layer", "name": "i4acw", "rep": 0, "ops": 676457349120, "ns": 163188415}
+{"kind": "layer", "name": "i4acw", "rep": 1, "ops": 676457349120, "ns": 138729192}
+{"kind": "layer", "name": "i4acw", "rep": 2, "ops": 676457349120, "ns": 136760528}
+{"kind": "layer", "name": "i4acw", "rep": 3, "ops": 676457349120, "ns": 136940002}
+{"kind": "layer", "name": "i4acw", "rep": 4, "ops": 676457349120, "ns": 135952431}
+{"kind": "layer", "name": "i4acw", "rep": 5, "ops": 676457349120, "ns": 136629324}
+{"kind": "layer", "name": "i4acw", "rep": 6, "ops": 676457349120, "ns": 137321119}
+{"kind": "logits", "name": "i4s128", "case": 0, "cosine": 0.9145587624973823, "rmse": 1.2526493526188092, "top1": 4254, "ref": 4254, "overlap10": 9}
+{"kind": "specialization", "name": "i4s128", "cosine": 0.9996079260327988, "rmse": 0.08597685836183622, "top1": 4254, "ref": 4254, "overlap10": 10}
+{"kind": "logits", "name": "i4s128", "case": 1, "cosine": 0.931719695766582, "rmse": 1.2554354167630106, "top1": 7519, "ref": 7519, "overlap10": 9}
+{"kind": "logits", "name": "i4s128", "case": 2, "cosine": 0.9744012687276996, "rmse": 1.404266194177149, "top1": 57151, "ref": 57151, "overlap10": 8}
+{"kind": "logits", "name": "i4s128", "case": 3, "cosine": 0.9437900018656992, "rmse": 1.0763799666231852, "top1": 6898, "ref": 71024, "overlap10": 8}
+{"kind": "logits", "name": "i4s128", "case": 4, "cosine": 0.9364758833513671, "rmse": 1.200906632059045, "top1": 41109, "ref": 68292, "overlap10": 7}
+{"kind": "logits", "name": "i4s128", "case": 5, "cosine": 0.9375398987812951, "rmse": 1.148904821542307, "top1": 36569, "ref": 38364, "overlap10": 6}
+{"kind": "logits", "name": "i4s128", "case": 6, "cosine": 0.9349295379406167, "rmse": 1.11165751271098, "top1": 11044, "ref": 11044, "overlap10": 8}
+{"kind": "logits", "name": "i4s128", "case": 7, "cosine": 0.9068417653941782, "rmse": 1.3446182126451298, "top1": 13374, "ref": 13374, "overlap10": 7}
+{"kind": "logits", "name": "i4s128", "case": 8, "cosine": 0.9474870449779883, "rmse": 1.1929020218090014, "top1": 26464, "ref": 26464, "overlap10": 8}
+{"kind": "logits", "name": "i4s128", "case": 9, "cosine": 0.9342415636159016, "rmse": 1.1400249982168642, "top1": 13374, "ref": 13374, "overlap10": 6}
+{"kind": "logits", "name": "i4s128", "case": 10, "cosine": 0.9255373685455288, "rmse": 1.2399630457942201, "top1": 220, "ref": 220, "overlap10": 7}
+{"kind": "logits", "name": "i4s128", "case": 11, "cosine": 0.881602629101645, "rmse": 1.621119738885672, "top1": 8751, "ref": 8751, "overlap10": 7}
+{"kind": "logits", "name": "i4s128", "case": 12, "cosine": 0.9024049613523866, "rmse": 1.3552047213686331, "top1": 33438, "ref": 33438, "overlap10": 6}
+{"kind": "logits", "name": "i4s128", "case": 13, "cosine": 0.9211383611124978, "rmse": 1.50148237400603, "top1": 5540, "ref": 5540, "overlap10": 8}
+{"kind": "logits", "name": "i4s128", "case": 14, "cosine": 0.9241059713420404, "rmse": 1.4858040098911307, "top1": 28417, "ref": 28417, "overlap10": 6}
+{"kind": "logits", "name": "i4s128", "case": 15, "cosine": 0.9370731278500576, "rmse": 1.2832773512074307, "top1": 576, "ref": 576, "overlap10": 8}
+{"kind": "layer_profile", "name": "i4s128", "ops": [["Convert_963893", "Convert", "reorder_data_fast_b1__f32", 328.0, 7.0], ["DynamicQuantize_968802", "DynamicQuantize", "dynamic_quantize_gpu_opt__f16", 193.0, 2.0], ["Parameter_962597", "Parameter", "wait_for_events__f32", 0.0, 0.0], ["Result_962598", "Result", "jit:gemm:any__i8", 3672.0, 0.0]]}
+{"kind": "layer", "name": "i4s128", "rep": 0, "ops": 676457349120, "ns": 159107031}
+{"kind": "layer", "name": "i4s128", "rep": 1, "ops": 676457349120, "ns": 140202587}
+{"kind": "layer", "name": "i4s128", "rep": 2, "ops": 676457349120, "ns": 139401908}
+{"kind": "layer", "name": "i4s128", "rep": 3, "ops": 676457349120, "ns": 138710855}
+{"kind": "layer", "name": "i4s128", "rep": 4, "ops": 676457349120, "ns": 138319388}
+{"kind": "layer", "name": "i4s128", "rep": 5, "ops": 676457349120, "ns": 138862159}
+{"kind": "layer", "name": "i4s128", "rep": 6, "ops": 676457349120, "ns": 138146157}
+{"kind": "logits", "name": "i4a128", "case": 0, "cosine": 0.955463007496112, "rmse": 0.8782208277235948, "top1": 21891, "ref": 4254, "overlap10": 8}
+{"kind": "specialization", "name": "i4a128", "cosine": 0.9995718867716379, "rmse": 0.08196523191890884, "top1": 21891, "ref": 21891, "overlap10": 10}
+{"kind": "logits", "name": "i4a128", "case": 1, "cosine": 0.9635743926365407, "rmse": 0.9363626769893222, "top1": 7519, "ref": 7519, "overlap10": 9}
+{"kind": "logits", "name": "i4a128", "case": 2, "cosine": 0.9699328398941596, "rmse": 1.5203676303914537, "top1": 57151, "ref": 57151, "overlap10": 7}
+{"kind": "logits", "name": "i4a128", "case": 3, "cosine": 0.940181743859874, "rmse": 1.0510023482947286, "top1": 576, "ref": 71024, "overlap10": 9}
+{"kind": "logits", "name": "i4a128", "case": 4, "cosine": 0.9393821880587623, "rmse": 1.181054515729382, "top1": 19000, "ref": 68292, "overlap10": 8}
+{"kind": "logits", "name": "i4a128", "case": 5, "cosine": 0.9590463110653201, "rmse": 0.9040215920161685, "top1": 38364, "ref": 38364, "overlap10": 7}
+{"kind": "logits", "name": "i4a128", "case": 6, "cosine": 0.9311494523487098, "rmse": 1.1146558729524314, "top1": 576, "ref": 11044, "overlap10": 8}
+{"kind": "logits", "name": "i4a128", "case": 7, "cosine": 0.9016627784839356, "rmse": 1.3765299029398315, "top1": 13374, "ref": 13374, "overlap10": 8}
+{"kind": "logits", "name": "i4a128", "case": 8, "cosine": 0.8828809129076676, "rmse": 1.7346039301919711, "top1": 6798, "ref": 26464, "overlap10": 7}
+{"kind": "logits", "name": "i4a128", "case": 9, "cosine": 0.9462764465357696, "rmse": 1.0246110863690927, "top1": 13374, "ref": 13374, "overlap10": 8}
+{"kind": "logits", "name": "i4a128", "case": 10, "cosine": 0.9498085707377968, "rmse": 0.9614094020702997, "top1": 220, "ref": 220, "overlap10": 8}
+{"kind": "logits", "name": "i4a128", "case": 11, "cosine": 0.9241915059158446, "rmse": 1.2377588250888567, "top1": 11733, "ref": 8751, "overlap10": 7}
+{"kind": "logits", "name": "i4a128", "case": 12, "cosine": 0.9210318663555654, "rmse": 1.2324704949789314, "top1": 508, "ref": 33438, "overlap10": 7}
+{"kind": "logits", "name": "i4a128", "case": 13, "cosine": 0.8937999146489626, "rmse": 1.7647333927723523, "top1": 5540, "ref": 5540, "overlap10": 9}
+{"kind": "logits", "name": "i4a128", "case": 14, "cosine": 0.9540270415989313, "rmse": 1.0390287316861266, "top1": 28417, "ref": 28417, "overlap10": 6}
+{"kind": "logits", "name": "i4a128", "case": 15, "cosine": 0.9042348394577272, "rmse": 1.3626258392137673, "top1": 576, "ref": 576, "overlap10": 6}
+{"kind": "layer_profile", "name": "i4a128", "ops": [["Convert_1185857", "Convert", "reorder_data_fast_b1__f32", 356.0, 7.0], ["DynamicQuantize_1190769", "DynamicQuantize", "dynamic_quantize_gpu_opt__f16", 207.0, 2.0], ["Parameter_1184546", "Parameter", "wait_for_events__f32", 0.0, 0.0], ["Result_1184547", "Result", "jit:gemm:any__i8", 4539.0, 0.0]]}
+{"kind": "layer", "name": "i4a128", "rep": 0, "ops": 676457349120, "ns": 164495840}
+{"kind": "layer", "name": "i4a128", "rep": 1, "ops": 676457349120, "ns": 140968586}
+{"kind": "layer", "name": "i4a128", "rep": 2, "ops": 676457349120, "ns": 139470903}
+{"kind": "layer", "name": "i4a128", "rep": 3, "ops": 676457349120, "ns": 139069695}
+{"kind": "layer", "name": "i4a128", "rep": 4, "ops": 676457349120, "ns": 140034841}
+{"kind": "layer", "name": "i4a128", "rep": 5, "ops": 676457349120, "ns": 139137970}
+{"kind": "layer", "name": "i4a128", "rep": 6, "ops": 676457349120, "ns": 139854003}
+{"kind": "logits", "name": "i4s64", "case": 0, "cosine": 0.9322848591686203, "rmse": 1.0764874406609442, "top1": 4254, "ref": 4254, "overlap10": 8}
+{"kind": "specialization", "name": "i4s64", "cosine": 0.999451956002908, "rmse": 0.09381179357666182, "top1": 4254, "ref": 4254, "overlap10": 8}
+{"kind": "logits", "name": "i4s64", "case": 1, "cosine": 0.9651860091530015, "rmse": 0.8754447443495093, "top1": 7519, "ref": 7519, "overlap10": 7}
+{"kind": "logits", "name": "i4s64", "case": 2, "cosine": 0.9661211636539138, "rmse": 1.9320475862776465, "top1": 57151, "ref": 57151, "overlap10": 7}
+{"kind": "logits", "name": "i4s64", "case": 3, "cosine": 0.95583390164545, "rmse": 0.9025428820917484, "top1": 6898, "ref": 71024, "overlap10": 9}
+{"kind": "logits", "name": "i4s64", "case": 4, "cosine": 0.959464850572768, "rmse": 0.9256200992776513, "top1": 19000, "ref": 68292, "overlap10": 7}
+{"kind": "logits", "name": "i4s64", "case": 5, "cosine": 0.9533833180967175, "rmse": 0.962954900700581, "top1": 36569, "ref": 38364, "overlap10": 5}
+{"kind": "logits", "name": "i4s64", "case": 6, "cosine": 0.949722019816485, "rmse": 0.957922910947588, "top1": 11044, "ref": 11044, "overlap10": 8}
+{"kind": "logits", "name": "i4s64", "case": 7, "cosine": 0.9075539927736027, "rmse": 1.3375732312496336, "top1": 13374, "ref": 13374, "overlap10": 8}
+{"kind": "logits", "name": "i4s64", "case": 8, "cosine": 0.9528123476740232, "rmse": 1.1254900387424445, "top1": 6798, "ref": 26464, "overlap10": 7}
+{"kind": "logits", "name": "i4s64", "case": 9, "cosine": 0.9308410039695598, "rmse": 1.1475600410117384, "top1": 13374, "ref": 13374, "overlap10": 7}
+{"kind": "logits", "name": "i4s64", "case": 10, "cosine": 0.9339604337898262, "rmse": 1.1180959980394882, "top1": 220, "ref": 220, "overlap10": 9}
+{"kind": "logits", "name": "i4s64", "case": 11, "cosine": 0.9385867388380059, "rmse": 1.1380552928114562, "top1": 8751, "ref": 8751, "overlap10": 7}
+{"kind": "logits", "name": "i4s64", "case": 12, "cosine": 0.9393189544948645, "rmse": 1.0633509071296712, "top1": 33438, "ref": 33438, "overlap10": 6}
+{"kind": "logits", "name": "i4s64", "case": 13, "cosine": 0.9743967380534023, "rmse": 0.8792179094334868, "top1": 5540, "ref": 5540, "overlap10": 7}
+{"kind": "logits", "name": "i4s64", "case": 14, "cosine": 0.9658807206658842, "rmse": 0.8412892029853298, "top1": 28417, "ref": 28417, "overlap10": 9}
+{"kind": "logits", "name": "i4s64", "case": 15, "cosine": 0.963643390589137, "rmse": 0.8617100214006908, "top1": 68818, "ref": 576, "overlap10": 8}
+{"kind": "layer_profile", "name": "i4s64", "ops": [["Convert_1397411", "Convert", "reorder_data_fast_b1__f32", 332.0, 8.0], ["DynamicQuantize_1402320", "DynamicQuantize", "dynamic_quantize_gpu_opt__f16", 193.0, 2.0], ["Parameter_1396115", "Parameter", "wait_for_events__f32", 0.0, 0.0], ["Result_1396116", "Result", "jit:gemm:any__i8", 4191.0, 0.0]]}
+{"kind": "layer", "name": "i4s64", "rep": 0, "ops": 676457349120, "ns": 164517430}
+{"kind": "layer", "name": "i4s64", "rep": 1, "ops": 676457349120, "ns": 142805163}
+{"kind": "layer", "name": "i4s64", "rep": 2, "ops": 676457349120, "ns": 142308780}
+{"kind": "layer", "name": "i4s64", "rep": 3, "ops": 676457349120, "ns": 142088110}
+{"kind": "layer", "name": "i4s64", "rep": 4, "ops": 676457349120, "ns": 142507692}
+{"kind": "layer", "name": "i4s64", "rep": 5, "ops": 676457349120, "ns": 142730482}
+{"kind": "layer", "name": "i4s64", "rep": 6, "ops": 676457349120, "ns": 142135022}
+{"kind": "logits", "name": "i4a64", "case": 0, "cosine": 0.8965469053377526, "rmse": 1.3326112055744372, "top1": 74293, "ref": 4254, "overlap10": 7}
+{"kind": "specialization", "name": "i4a64", "cosine": 0.9994716694439351, "rmse": 0.09330432835122075, "top1": 74293, "ref": 74293, "overlap10": 10}
+{"kind": "logits", "name": "i4a64", "case": 1, "cosine": 0.9139502018705199, "rmse": 1.3581838293452841, "top1": 7519, "ref": 7519, "overlap10": 8}
+{"kind": "logits", "name": "i4a64", "case": 2, "cosine": 0.9799424472306839, "rmse": 1.217314035243658, "top1": 57151, "ref": 57151, "overlap10": 8}
+{"kind": "logits", "name": "i4a64", "case": 3, "cosine": 0.9131185580927402, "rmse": 1.2529077044643617, "top1": 71024, "ref": 71024, "overlap10": 8}
+{"kind": "logits", "name": "i4a64", "case": 4, "cosine": 0.9383422656888842, "rmse": 1.1632261916905922, "top1": 19000, "ref": 68292, "overlap10": 7}
+{"kind": "logits", "name": "i4a64", "case": 5, "cosine": 0.9085010977682717, "rmse": 1.3360887305667313, "top1": 38364, "ref": 38364, "overlap10": 5}
+{"kind": "logits", "name": "i4a64", "case": 6, "cosine": 0.935652452722564, "rmse": 1.0796181834104912, "top1": 11044, "ref": 11044, "overlap10": 9}
+{"kind": "logits", "name": "i4a64", "case": 7, "cosine": 0.8715370230889904, "rmse": 1.565276312045469, "top1": 13374, "ref": 13374, "overlap10": 9}
+{"kind": "logits", "name": "i4a64", "case": 8, "cosine": 0.9504142585192488, "rmse": 1.217247679228956, "top1": 26464, "ref": 26464, "overlap10": 9}
+{"kind": "logits", "name": "i4a64", "case": 9, "cosine": 0.921482827423751, "rmse": 1.2219087939903328, "top1": 13374, "ref": 13374, "overlap10": 8}
+{"kind": "logits", "name": "i4a64", "case": 10, "cosine": 0.96407475912828, "rmse": 0.8072857454154163, "top1": 45763, "ref": 220, "overlap10": 8}
+{"kind": "logits", "name": "i4a64", "case": 11, "cosine": 0.8949394262524369, "rmse": 1.4546017580997703, "top1": 11733, "ref": 8751, "overlap10": 7}
+{"kind": "logits", "name": "i4a64", "case": 12, "cosine": 0.9557178257778723, "rmse": 0.9288693465117842, "top1": 33438, "ref": 33438, "overlap10": 7}
+{"kind": "logits", "name": "i4a64", "case": 13, "cosine": 0.9476751934213365, "rmse": 1.300339141812014, "top1": 5540, "ref": 5540, "overlap10": 8}
+{"kind": "logits", "name": "i4a64", "case": 14, "cosine": 0.8859047097627301, "rmse": 1.489004136054824, "top1": 28417, "ref": 28417, "overlap10": 8}
+{"kind": "logits", "name": "i4a64", "case": 15, "cosine": 0.9546012398861128, "rmse": 0.945804236500442, "top1": 58003, "ref": 576, "overlap10": 7}
+{"kind": "layer_profile", "name": "i4a64", "ops": [["Convert_1619375", "Convert", "reorder_data_fast_b1__f32", 325.0, 8.0], ["DynamicQuantize_1624287", "DynamicQuantize", "dynamic_quantize_gpu_opt__f16", 187.0, 2.0], ["Parameter_1618064", "Parameter", "wait_for_events__f32", 0.0, 0.0], ["Result_1618065", "Result", "jit:gemm:any__i8", 4446.0, 0.0]]}
+{"kind": "layer", "name": "i4a64", "rep": 0, "ops": 676457349120, "ns": 159803209}
+{"kind": "layer", "name": "i4a64", "rep": 1, "ops": 676457349120, "ns": 136126952}
+{"kind": "layer", "name": "i4a64", "rep": 2, "ops": 676457349120, "ns": 136177538}
+{"kind": "layer", "name": "i4a64", "rep": 3, "ops": 676457349120, "ns": 135467966}
+{"kind": "layer", "name": "i4a64", "rep": 4, "ops": 676457349120, "ns": 136204570}
+{"kind": "layer", "name": "i4a64", "rep": 5, "ops": 676457349120, "ns": 136285724}
+{"kind": "layer", "name": "i4a64", "rep": 6, "ops": 676457349120, "ns": 135412513}
+{"kind": "logits", "name": "i4full", "case": 0, "cosine": 0.7307777779856672, "rmse": 2.312002611906403, "top1": 74293, "ref": 4254, "overlap10": 5}
+{"kind": "specialization", "name": "i4full", "cosine": 0.9986871056796907, "rmse": 0.1728337488444768, "top1": 74293, "ref": 74293, "overlap10": 10}
+{"kind": "logits", "name": "i4full", "case": 1, "cosine": 0.8373371244908209, "rmse": 1.9031425233205235, "top1": 508, "ref": 7519, "overlap10": 5}
+{"kind": "logits", "name": "i4full", "case": 2, "cosine": 0.9583561220006566, "rmse": 1.7483014301382787, "top1": 57151, "ref": 57151, "overlap10": 6}
+{"kind": "logits", "name": "i4full", "case": 3, "cosine": 0.8503704404739089, "rmse": 1.7333529005147705, "top1": 6898, "ref": 71024, "overlap10": 7}
+{"kind": "logits", "name": "i4full", "case": 4, "cosine": 0.8228156476559353, "rmse": 2.0279717805787607, "top1": 458, "ref": 68292, "overlap10": 3}
+{"kind": "logits", "name": "i4full", "case": 5, "cosine": 0.8146605550483413, "rmse": 1.9368374696615216, "top1": 36569, "ref": 38364, "overlap10": 4}
+{"kind": "logits", "name": "i4full", "case": 6, "cosine": 0.8639374477227566, "rmse": 1.5609700039153447, "top1": 36273, "ref": 11044, "overlap10": 6}
+{"kind": "logits", "name": "i4full", "case": 7, "cosine": 0.8040731183579419, "rmse": 1.9419883134742506, "top1": 13374, "ref": 13374, "overlap10": 5}
+{"kind": "logits", "name": "i4full", "case": 8, "cosine": 0.8773679547954786, "rmse": 1.7686020120135204, "top1": 6798, "ref": 26464, "overlap10": 8}
+{"kind": "logits", "name": "i4full", "case": 9, "cosine": 0.8232732464801625, "rmse": 1.8409473870011777, "top1": 18939, "ref": 13374, "overlap10": 5}
+{"kind": "logits", "name": "i4full", "case": 10, "cosine": 0.8047308704097815, "rmse": 1.9844715515265836, "top1": 220, "ref": 220, "overlap10": 7}
+{"kind": "logits", "name": "i4full", "case": 11, "cosine": 0.8398566066627515, "rmse": 1.8280086973177934, "top1": 11733, "ref": 8751, "overlap10": 6}
+{"kind": "logits", "name": "i4full", "case": 12, "cosine": 0.7955210422329718, "rmse": 1.9806649281338866, "top1": 508, "ref": 33438, "overlap10": 6}
+{"kind": "logits", "name": "i4full", "case": 13, "cosine": 0.831502131545145, "rmse": 2.1434226867123987, "top1": 12066, "ref": 5540, "overlap10": 5}
+{"kind": "logits", "name": "i4full", "case": 14, "cosine": 0.875239996164832, "rmse": 1.733681893612199, "top1": 28417, "ref": 28417, "overlap10": 6}
+{"kind": "logits", "name": "i4full", "case": 15, "cosine": 0.8731535165695489, "rmse": 1.6150003541564688, "top1": 68818, "ref": 576, "overlap10": 6}
+{"kind": "layer_profile", "name": "i4full", "ops": [["Convert_1813618", "Convert", "reorder_data_fast_b1__f32", 328.0, 6.0], ["DynamicQuantize_1818495", "DynamicQuantize", "dynamic_quantize_gpu_opt__f16", 192.0, 8.0], ["Parameter_1812328", "Parameter", "wait_for_events__f32", 0.0, 0.0], ["Result_1812329", "Result", "jit:gemm:any__i8", 3668.0, 0.0]]}
+{"kind": "layer", "name": "i4full", "rep": 0, "ops": 676457349120, "ns": 150950384}
+{"kind": "layer", "name": "i4full", "rep": 1, "ops": 676457349120, "ns": 134498606}
+{"kind": "layer", "name": "i4full", "rep": 2, "ops": 676457349120, "ns": 129498014}
+{"kind": "layer", "name": "i4full", "rep": 3, "ops": 676457349120, "ns": 129047262}
+{"kind": "layer", "name": "i4full", "rep": 4, "ops": 676457349120, "ns": 128518535}
+{"kind": "layer", "name": "i4full", "rep": 5, "ops": 676457349120, "ns": 128544033}
+{"kind": "layer", "name": "i4full", "rep": 6, "ops": 676457349120, "ns": 133570569}
+{"kind": "logits", "name": "i4full128", "case": 0, "cosine": 0.9173995023936282, "rmse": 1.257326592322144, "top1": 4254, "ref": 4254, "overlap10": 8}
+{"kind": "specialization", "name": "i4full128", "cosine": 0.9976388073127822, "rmse": 0.21867069789227933, "top1": 4254, "ref": 4254, "overlap10": 8}
+{"kind": "logits", "name": "i4full128", "case": 1, "cosine": 0.9255933929997124, "rmse": 1.2758112417796084, "top1": 7519, "ref": 7519, "overlap10": 9}
+{"kind": "logits", "name": "i4full128", "case": 2, "cosine": 0.9794343834288264, "rmse": 1.4102625440607315, "top1": 57151, "ref": 57151, "overlap10": 8}
+{"kind": "logits", "name": "i4full128", "case": 3, "cosine": 0.9113054510874662, "rmse": 1.324756694101122, "top1": 28556, "ref": 71024, "overlap10": 9}
+{"kind": "logits", "name": "i4full128", "case": 4, "cosine": 0.9234456985392502, "rmse": 1.3086257320731294, "top1": 19000, "ref": 68292, "overlap10": 6}
+{"kind": "logits", "name": "i4full128", "case": 5, "cosine": 0.9428110175582908, "rmse": 1.0978310655527685, "top1": 36569, "ref": 38364, "overlap10": 7}
+{"kind": "logits", "name": "i4full128", "case": 6, "cosine": 0.9375861683784023, "rmse": 1.076800533997246, "top1": 11044, "ref": 11044, "overlap10": 8}
+{"kind": "logits", "name": "i4full128", "case": 7, "cosine": 0.8907267740839778, "rmse": 1.4722723868575076, "top1": 13374, "ref": 13374, "overlap10": 8}
+{"kind": "logits", "name": "i4full128", "case": 8, "cosine": 0.950567951701376, "rmse": 1.1485234748829292, "top1": 6798, "ref": 26464, "overlap10": 8}
+{"kind": "logits", "name": "i4full128", "case": 9, "cosine": 0.9384231272860016, "rmse": 1.1095416419897113, "top1": 13374, "ref": 13374, "overlap10": 7}
+{"kind": "logits", "name": "i4full128", "case": 10, "cosine": 0.9237087861305537, "rmse": 1.2195814243978556, "top1": 220, "ref": 220, "overlap10": 9}
+{"kind": "logits", "name": "i4full128", "case": 11, "cosine": 0.9061266285757472, "rmse": 1.4541205678344327, "top1": 8751, "ref": 8751, "overlap10": 8}
+{"kind": "logits", "name": "i4full128", "case": 12, "cosine": 0.8759584996273895, "rmse": 1.5303740941605954, "top1": 33438, "ref": 33438, "overlap10": 7}
+{"kind": "logits", "name": "i4full128", "case": 13, "cosine": 0.948311582332165, "rmse": 1.23086620954993, "top1": 5540, "ref": 5540, "overlap10": 7}
+{"kind": "logits", "name": "i4full128", "case": 14, "cosine": 0.9347557380792997, "rmse": 1.273693039436751, "top1": 28417, "ref": 28417, "overlap10": 6}
+{"kind": "logits", "name": "i4full128", "case": 15, "cosine": 0.93132335659085, "rmse": 1.3857481970017884, "top1": 576, "ref": 576, "overlap10": 7}
+{"kind": "layer_profile", "name": "i4full128", "ops": [["Convert_2025122", "Convert", "reorder_data_fast_b1__f32", 324.0, 5.0], ["DynamicQuantize_2030031", "DynamicQuantize", "dynamic_quantize_gpu_opt__f16", 190.0, 7.0], ["Parameter_2023826", "Parameter", "wait_for_events__f32", 0.0, 0.0], ["Result_2023827", "Result", "jit:gemm:any__i8", 3683.0, 0.0]]}
+{"kind": "layer", "name": "i4full128", "rep": 0, "ops": 676457349120, "ns": 148516965}
+{"kind": "layer", "name": "i4full128", "rep": 1, "ops": 676457349120, "ns": 130964475}
+{"kind": "layer", "name": "i4full128", "rep": 2, "ops": 676457349120, "ns": 130106960}
+{"kind": "layer", "name": "i4full128", "rep": 3, "ops": 676457349120, "ns": 131037337}
+{"kind": "layer", "name": "i4full128", "rep": 4, "ops": 676457349120, "ns": 130976005}
+{"kind": "layer", "name": "i4full128", "rep": 5, "ops": 676457349120, "ns": 134476802}
+{"kind": "layer", "name": "i4full128", "rep": 6, "ops": 676457349120, "ns": 131837864}

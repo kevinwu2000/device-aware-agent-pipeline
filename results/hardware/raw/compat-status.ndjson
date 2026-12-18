@@ -1,0 +1,8 @@
+{"name": "npu-fp16", "cmd": ["-m", "hardware.quant", "npu-fp16.ndjson", "--device", "NPU", "--model", "fp16", "--lengths", "256", "--reps", "2"], "code": 0, "duration": 23.38995862007141}
+{"name": "npu-int8", "cmd": ["-m", "hardware.quant", "npu-int8.ndjson", "--device", "NPU", "--model", "int8", "--lengths", "256", "--reps", "2"], "code": 0, "duration": 64.43004298210144}
+{"name": "npu-i4scw", "cmd": ["-m", "hardware.quant", "npu-i4scw.ndjson", "--device", "NPU", "--model", "i4scw", "--lengths", "256", "--reps", "2"], "code": 0, "duration": 13.544975757598877}
+{"name": "npu-i4acw", "cmd": ["-m", "hardware.quant", "npu-i4acw.ndjson", "--device", "NPU", "--model", "i4acw", "--lengths", "256", "--reps", "2"], "code": 0, "duration": 58.994657039642334}
+{"name": "npu-i4s128", "cmd": ["-m", "hardware.quant", "npu-i4s128.ndjson", "--device", "NPU", "--model", "i4s128", "--lengths", "256", "--reps", "2"], "code": 0, "duration": 18.255184650421143}
+{"name": "npu-i4a128", "cmd": ["-m", "hardware.quant", "npu-i4a128.ndjson", "--device", "NPU", "--model", "i4a128", "--lengths", "256", "--reps", "2"], "code": 1, "duration": 8.44018006324768}
+{"name": "npu-i4s64", "cmd": ["-m", "hardware.quant", "npu-i4s64.ndjson", "--device", "NPU", "--model", "i4s64", "--lengths", "256", "--reps", "2"], "code": 0, "duration": 37.809855222702026}
+{"name": "npu-i4a64", "cmd": ["-m", "hardware.quant", "npu-i4a64.ndjson", "--device", "NPU", "--model", "i4a64", "--lengths", "256", "--reps", "2"], "code": 1, "duration": 8.186069011688232}

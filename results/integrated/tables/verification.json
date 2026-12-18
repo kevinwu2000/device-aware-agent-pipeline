@@ -1,0 +1,189 @@
+{
+  "qa_replay": {
+    "n": 96,
+    "rankings": 96,
+    "answers": 96,
+    "lengths": 96
+  },
+  "model_hashes": {
+    "i4full128": "7b32007a9aca536192d38eecc051b6a04d92c78665414371f7527a03e88b54fb",
+    "deployed": "752fb43430b8532ac5d5d269c38e7ea801defc9d94b7b1ac99c3b30b918c59be",
+    "i4s128": "c25ff4a4fceb5bd5dd18990abdf601b7008c16f96a3e9a1a51797b43dc1ae113"
+  },
+  "batch_check": {
+    "f1_delta_vs_group_gpu": -0.03522869674185469,
+    "recall_delta": 0.0,
+    "reference": "matched questions, standard grouped GPU, eight clients",
+    "eligible": false
+  },
+  "development": 48,
+  "held_out": 96,
+  "selected": "i4s128/15",
+  "decision": {
+    "name": "i4s128/15",
+    "p95_ratio": 0.5199581766692987,
+    "vs_base": [
+      0.5237805560726652,
+      0.5097919702432808,
+      0.5263020036919499
+    ],
+    "vs_gpu": [
+      0.9753540861980219,
+      0.974167353609166,
+      0.9614437582258443
+    ],
+    "qps_ratio": 1.553939399221929,
+    "reasons": [],
+    "seeds": [
+      201,
+      202,
+      203
+    ],
+    "accepted": true,
+    "recommendation": "i4s128/15"
+  },
+  "paired_p95": {
+    "deployed 15 vs gpu": {
+      "by_seed": [
+        0.979713711704572,
+        0.9815578546945227,
+        0.9787044508677041
+      ],
+      "mean_pct": -2.0007994244400362
+    },
+    "deployed 10 vs gpu": {
+      "by_seed": [
+        1.0063512082930357,
+        1.0126272019511995,
+        1.0028431783506218
+      ],
+      "mean_pct": 0.7273862864952241
+    },
+    "deployed policy vs gpu": {
+      "by_seed": [
+        0.9773230495278814,
+        0.9863734111498099,
+        0.9720645872073843
+      ],
+      "mean_pct": -2.141298403830816
+    },
+    "deployed policy vs 15": {
+      "by_seed": [
+        0.997539349249998,
+        1.0049125215740784,
+        0.9932057782728653
+      ],
+      "mean_pct": -0.14474503010194484
+    },
+    "i4s128 15 vs gpu": {
+      "by_seed": [
+        0.9753540861980219,
+        0.974167353609166,
+        0.9614437582258443
+      ],
+      "mean_pct": -2.9678267322322593
+    },
+    "i4s128 10 vs gpu": {
+      "by_seed": [
+        0.9852728722771059,
+        1.008906291043579,
+        1.0022108528874407
+      ],
+      "mean_pct": -0.12033279306247202
+    },
+    "i4s128 policy vs gpu": {
+      "by_seed": [
+        0.962380473378115,
+        0.9696258790949559,
+        0.9689779044986998
+      ],
+      "mean_pct": -3.3005247676076377
+    },
+    "i4s128 policy vs 15": {
+      "by_seed": [
+        0.9865580161515415,
+        0.9953036926363775,
+        1.007895355347566
+      ],
+      "mean_pct": -0.3414311954838323
+    }
+  },
+  "paired_f1": {
+    "i4s128 vs deployed": {
+      "questions": 96,
+      "delta": 0.19547901759431324,
+      "lo": 0.11840127206900894,
+      "hi": 0.27440797393854827,
+      "better": 30,
+      "equal": 57,
+      "worse": 9
+    },
+    "i4full128 vs deployed": {
+      "questions": 96,
+      "delta": 0.16006235092764656,
+      "lo": 0.0885732181536499,
+      "hi": 0.23492911769006455,
+      "better": 25,
+      "equal": 59,
+      "worse": 12
+    },
+    "i4full128 vs i4s128": {
+      "questions": 96,
+      "delta": -0.035416666666666666,
+      "lo": -0.08541666666666665,
+      "hi": 0.011805555555555555,
+      "better": 2,
+      "equal": 87,
+      "worse": 7
+    }
+  },
+  "windows": 303,
+  "requests": 36576,
+  "campaigns": {
+    "matrix": {
+      "blocks": 18,
+      "windows": 36,
+      "requests": 1728
+    },
+    "screen": {
+      "blocks": 16,
+      "windows": 36,
+      "requests": 1728
+    },
+    "test": {
+      "blocks": 42,
+      "windows": 132,
+      "requests": 15264
+    },
+    "cpu": {
+      "blocks": 1,
+      "windows": 1,
+      "requests": 96
+    },
+    "load": {
+      "blocks": 6,
+      "windows": 45,
+      "requests": 6048
+    },
+    "controls": {
+      "blocks": 12,
+      "windows": 33,
+      "requests": 4032
+    },
+    "capacity": {
+      "blocks": 3,
+      "windows": 12,
+      "requests": 6912
+    },
+    "cpu-repeat": {
+      "blocks": 2,
+      "windows": 2,
+      "requests": 192
+    },
+    "fixed": {
+      "blocks": 6,
+      "windows": 6,
+      "requests": 576
+    }
+  }
+}

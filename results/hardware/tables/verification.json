@@ -1,0 +1,49 @@
+{
+  "exports": 10,
+  "copy_windows": 14,
+  "gemm_windows": 21,
+  "scaling_requests": 49,
+  "gpu": {
+    "trials": 24,
+    "timed": 360,
+    "quality": 384
+  },
+  "head": {
+    "trials": 12,
+    "timed": 180,
+    "quality": 192
+  },
+  "quant_failures": [],
+  "profiles_failures": [],
+  "compat_failures": [
+    "npu-i4a128",
+    "npu-i4a64"
+  ],
+  "encoder_requests": 120,
+  "direct_requests": 50,
+  "contention_requests": 54,
+  "vtune_kernel_groups": {
+    "decode-idle-fp16": 789,
+    "decode-idle-i4full": 788,
+    "decode-idle-i4full128": 788,
+    "decode-idle-i4s128": 789,
+    "decode-idle-i4scw": 789,
+    "decode-npu-i4scw": 789,
+    "prefill-idle-i4scw": 33
+  },
+  "reranker_calls": 1344,
+  "projection_windows": 54,
+  "logit_comparisons": 160,
+  "fixed_length_trials": 9,
+  "fixed_length_requests": 288,
+  "heldout_questions": 32,
+  "e2e_trials": 42,
+  "e2e_requests": 1344,
+  "speculative_requests": 120,
+  "speculative_text_matches": {
+    "ar": 30,
+    "gpu": 11,
+    "cpu": 11,
+    "lookup": 10
+  }
+}

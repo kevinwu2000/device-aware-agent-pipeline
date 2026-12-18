@@ -1,0 +1,6 @@
+# Keep archived measurement bytes identical to their published SHA-256 digests.
+results/*/raw/** -text -diff linguist-generated=true
+results/*/tables/*.csv -text whitespace=cr-at-eol linguist-generated=true
+results/*/figures/** linguist-generated=true
+*.pdf binary
+*.png binary

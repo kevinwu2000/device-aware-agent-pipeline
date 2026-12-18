@@ -1,0 +1,56 @@
+\chapterline{09\quad HELD-OUT ABLATIONS}{Most of the gain came from better stopping}
+
+\subhead{Keep the original generator or change the split?}
+Each accelerator row uses three independent process launches with the same 96 questions in three orders. A policy row actually starts the conditional profile in separate processes. We repeated the CPU reference on the same three orders. Latencies include both queues. The system keeps the original scoring function and allows an answer to terminate naturally.
+
+\starttab{llrrrrrr}
+Generator & Reranker & 1C p95 & 2C p95 & 1C req/s & 2C req/s & F1 & GiB\\\midrule
+Original, CPU & CPU & 4,163 & --- & 0.29 & --- & .334 & 4.51\\
+Original & GPU & 586 & 1,068 & 2.93 & 3.01 & .355 & 1.67\\
+Original & 15/5 & 579 & 1,039 & 3.03 & 3.14 & .355 & 3.78\\
+Original & 10/10 & 611 & 1,039 & 2.72 & 3.16 & .355 & 2.63\\
+Original & Policy & 579 & 1,036 & 3.03 & 3.17 & .355 & 3.78\\
+Group 128 & GPU & 318 & 564 & 4.31 & 4.48 & .551 & 1.66\\
+\textbf{Group 128} & \textbf{15/5} & \textbf{312} & \textbf{542} & \textbf{4.51} & \textbf{4.73} & \textbf{.551} & \textbf{3.80}\\
+Group 128 & 10/10 & 335 & 534 & 3.96 & 4.83 & .551 & 2.64\\
+Group 128 & Policy & 313 & 536 & 4.50 & 4.82 & .551 & 3.81\\
+Full group 128 & GPU & 305 & 532 & 4.45 & 4.64 & .515 & 1.68\\
+\stoptab
+\note{Table 4. Mean trial p95 in ms, mean throughput and maximum observed warm process RSS. The CPU row also embeds on CPU. The policy selects 15/5 for one client and 10/10 for two.}
+
+\subhead{Isolate the improvements}
+Moving the original system from CPU to GPU raised one-client throughput from 0.288 to 2.93 requests/s. The selected system reached 4.51, or 15.7 times the CPU rate. On GPU alone, switching to grouped weights reduced two-client p95 from 1,068 to 564 ms. Fourteen original answers reached the token cap. None did with standard grouping. Across the 96 questions, 30 F1 scores improved, 57 tied and nine fell. The paired mean gain was .195 with a 95\% question-bootstrap interval of $[.118,.274]$. Exact match rose from .208 to .427.
+
+Adding 15/5 reduced the grouped GPU's p95 by 2.46\%, 2.58\% and 3.86\% in the three equal-workload comparisons. All 576 matched rankings and answers agreed. The original generator's fixed split missed the 2\% margin on one seed. On the grouped model the conditional policy changed p95 by $-1.34\%$, $-0.47\%$ and $+0.79\%$ versus fixed 15/5. It would be hard to justify the additional rule. For an exclusively two-client workload the 10/10 result remains useful.
+
+\subhead{What if the answer must be long?}
+At 32 tokens, original GPU, grouped GPU, grouped 15/5 and full grouped GPU reached 1,204, 1,231, 1,213 and 1,147 ms at two clients. With the original generator, forced 15/5 and 10/10 reached 1,176 and 1,175 ms. With grouped weights, 10/10 reached 1,201 ms. The full model is a credible execution optimization. Its natural F1 fell .035 versus standard grouping, exceeding the allowed .02 loss on this sample. The paired interval $[-.085,+.012]$ also leaves meaningful uncertainty. We retain the development choice.
+
+\dataref{See \texttt{tables/verification.json} for the paired decisions and \texttt{tables/agreement.csv} for per-trial prompt and answer checks. Bootstrap draws resample questions after averaging repeats. Forced suffixes have no QA score.}
+\newpage
+
+\chapterline{10\quad CLOSED-LOOP SCALING}{More clients mostly add queue time}
+
+\newfig{scaling}
+\note{Figure 5. Mean of three 96-request trials at each measured point with standard group 128. The paged series begins at two clients. The horizontal positions represent successive doublings.}
+
+\starttab{rrrrrrrr}
+Clients & req/s & p50 & p95 & p99 & Mean wait & Mean service & First token\\\midrule
+1 & 4.51 & 217 & 312 & 349 & 0.3 & 221 & 161\\
+2 & 4.73 & 412 & 542 & 593 & 88 & 333 & 359\\
+4 & 4.75 & 821 & 1,009 & 1,088 & 502 & 332 & 766\\
+8 & 4.74 & 1,665 & 1,978 & 2,139 & 1,316 & 331 & 1,596\\
+16 & 4.73 & 3,335 & 3,945 & 4,331 & 2,889 & 333 & 3,272\\
+\stoptab
+\note{Table 5. Standard group 128 with fixed 15/5. Times in ms. First token is the estimated median from scheduled arrival. P99 is descriptive, especially with 96 observations per trial.}
+
+\subhead{Which stage sets the limit?}
+The first overlap raises throughput from 4.51 to 4.73 requests/s. After that, service stays near 332 ms while the two waits grow. At eight clients the mean front wait was 38 ms and the ready-prompt wait was 1,277 ms. At sixteen the corresponding waits were 185 and 2,704 ms. Up to fifteen prepared prompts waited for generation. Allowing more clients cannot force one generator to complete more work per second.
+
+Generation-only median first-token latency rose from 73 ms with one client to about 150 ms with two. Median time per additional token stayed around 15 ms from two through sixteen. GPU compute busy remained above 99.8\%, NPU busy near 25\% and controller bandwidth near 57 GB/s. Across a complete request, front work and prefill dilute the saturated decode windows from the hardware probe. The measurements support a busy generation path without proving the DRAM limit binds every stage.
+
+\subhead{What the split costs}
+At two clients the split raised grouped model setup from 6.51 to 13.49 s and peak RSS from 1.66 to 3.79 GiB. The GPU driver reported up to 2,659 MiB of resident graphics memory and the NPU reported 1,130 MiB allocated. Driver and process measurements can overlap. They should not be summed.
+
+\dataref{Window counters and request timestamps in \texttt{raw/test/}. Extended GPU and 10/10 placement measurements are in \texttt{raw/load/}. The supplement is a later timing block, so small differences can include drift.}
+\newpage

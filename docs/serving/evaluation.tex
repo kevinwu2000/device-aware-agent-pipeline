@@ -1,0 +1,76 @@
+\input{heldout}
+\chapterline{11\quad OPEN-LOOP SCALING}{A fast completion rate can hide a backlog}
+
+\newfig{arrivals}
+\note{Figure 6. Three independent Poisson traces per target, each with 192 arrivals. Replaying each schedule across configurations holds offered work constant even as completions diverge. The realized rates differ from the requested means.}
+
+\starttab{rrrrrrrr}
+Target/s & Actual/s & Done/s & p50 (s) & p95 (s) & p99 (s) & Left & Drain (s)\\\midrule
+3.2 & 3.32 & 3.28 & 0.49 & 1.78 & 2.05 & 4.3 & 0.59\\
+4.7 & 4.87 & 4.52 & 2.26 & 4.75 & 4.96 & 22.0 & 2.94\\
+5.9 & 6.11 & 4.69 & 8.35 & 10.96 & 11.39 & 70.3 & 9.40\\
+\stoptab
+\note{Table 6. Standard group 128 and fixed 15/5. Done/s includes drain. Left is mean unfinished requests at the final scheduled arrival. Each field is a mean of trial measurements.}
+
+\subhead{Where offloading changes the result}
+At 4.7 offered requests/s, mean trial p95 was 5.92 s on GPU, 4.75 s for 15/5 and 4.79 s for 10/10. All three missed the steady-service guard. At 5.9/s, 10/10 delivered 4.72 requests/s with a 10.52 s p95. The split reduced the backlog relative to GPU, but it could not keep pace with arrivals.
+
+At eight closed clients, GPU, 15/5 and 10/10 reached 4.49, 4.74 and 4.81 requests/s. Under 10/10 the NPU was active 53\% of the time and the controllers moved 63.8 GB/s, versus 25\% and 56.9 GB/s for 15/5. Extra device activity bought a modest throughput gain here, while 10/10 cost 23 ms of one-client p95 compared with 15/5. Workloads with a single known priority may favor a different fixed choice.
+
+\subhead{Why near-capacity tails move so much}
+At the three offered rates, the selected system spent 0.41, 2.05 and 6.92 s waiting on average. Service was 0.30, 0.33 and 0.33 s. At 5.9/s the maximum observed number of outstanding requests reached 91. Faster generation or admission control would address different parts of this problem. The experiment deliberately retains overloaded requests through drain.
+
+\dataref{See \texttt{tables/trials.csv} for individual target and realized rates, wait and service quantiles, memory, utilization, window duration and peak queue depth. Open workloads include dispatch lateness from the scheduled clock.}
+\newpage
+
+\input{capacity}
+\chapterline{13\quad BATCHING ABLATION}{Weight reuse helps longer generations}
+
+A static batch of eight raised model throughput 5.53-fold. A real prompt arrives only after ranking, and the next short answer may finish before the new prompt is ready. We tested the same question orders on both the ordinary pipeline and the paged backend. A cap of one isolates backend differences. The 20 ms setting permits a short wait before an idle engine starts work.
+
+\starttab{llrrrrr}
+Placement & Backend & QA req/s & QA p95 & QA F1 & 32 req/s & 32 p95\\\midrule
+15/5 & Standard & 4.74 & 1,978 & .551 & 1.74 & 4,744\\
+15/5 & Paged 1 & 4.37 & 2,301 & .528 & 1.68 & 4,966\\
+15/5 & Paged 2 & 4.42 & 2,178 & .525 & 2.28 & 4,063\\
+15/5 & Paged 4 & 4.42 & 2,210 & .528 & 2.42 & 4,064\\
+15/5 & Paged 4, 20 ms & 4.76 & 2,040 & .515 & 2.44 & 3,734\\
+GPU & Standard & 4.49 & 2,086 & .551 & 1.70 & 4,855\\
+GPU & Paged 2 & 4.22 & 2,265 & .528 & 2.32 & 3,882\\
+GPU & Paged 4 & 4.22 & 2,239 & .530 & 2.70 & 3,519\\
+GPU & Paged 4, 20 ms & 4.65 & 2,059 & .520 & 2.75 & 3,473\\
+\stoptab
+\note{Table 8. Eight independently replenished clients, 96 questions and three trials per cell. P95 in ms. QA permits EOS. The last two columns always generate 32 tokens. Only the ordinary path and paged 15/5 with four slots and 20 ms were the two candidates advanced for the main comparison.}
+
+\subhead{Why the wait mattered}
+On development QA, the four-slot 15/5 configuration with a 20 ms wait delivered 4.90 requests/s and .412 F1, clearing the screening guard. On the independent sample the wait increased the share of requests overlapping another handle from 6.2\% to 89.2\% versus zero wait. Yet no more than two handles were active together for these natural answers. At eight clients throughput barely changed versus standard serving and p95 increased 3.1\%.
+
+The paged candidate agreed with standard text on 245 of 288 responses at eight clients. Its .515 F1 missed the .531 threshold. Even a single paged sequence scored .528. Some differences therefore precede simultaneous admission. Matching prompt hashes and lengths does not establish identical floating-point execution.
+
+\subhead{A different operating point}
+At 32 tokens all four slots were used. With 15/5, batching raised throughput by 41\% and reduced traffic from 37.2 to 24.1 GB/request. GPU-only batching rose from 1.70 to 2.75 requests/s, reversing the ordinary placement ranking. At 4.7/s natural Poisson load the paged 15/5 candidate reduced p95 from 4.75 to 3.26 s, but F1 fell to .514. A timing win cannot override this guard.
+
+\dataref{Batch settings in \texttt{raw/batch.json}. Independent runs in \texttt{raw/test/} and \texttt{raw/controls/}. Counts are active generation handles, not sampled kernel dimensions.}
+\newpage
+
+\chapterline{14\quad ENGINEERING DECISION}{Choose the operating point the workload needs}
+
+\subhead{Interactive short answers}
+Use symmetric group-128 Qwen on GPU, BGE embedding on GPU, exact search on CPU and the corrected 15/5 reranker. Keep one generation active. This option passed the primary quality, memory, throughput and latency checks in all three held-out orders. It improved mean paired p95 by 46.9\% versus the original conditional strategy. The primary improvement came from the model giving shorter, more accurate answers. The split contributed a smaller repeatable gain.
+
+\subhead{When to choose differently}
+\textbf{Tight memory.} The grouped GPU pipeline delivered the same 96-question F1 with about 1.66 GiB warm RSS. Keeping the NPU models resident buys about 22 ms of two-client p95 for another 2.13 GiB. Setup also takes longer. When that budget is unavailable, keep reranking on GPU.
+
+\textbf{Predominantly concurrent work.} Fixed 10/10 yielded a slightly higher request rate with several clients. It also used less process memory than 15/5. One held-out question changed its ordered top three in the 10/10 path. The answer changed for grouped Qwen without changing that question's F1. The mixed-load policy comparison still favors the simpler fixed rule under the declared margin.
+
+\textbf{Longer generations.} The smaller vocabulary table and batched GPU execution both have credible equal-length gains. The full model and the batch candidate each missed the observed QA guard. A separate quality evaluation on representative long-form answers would be needed before adopting either.
+
+\subhead{Two tempting changes we rejected}
+Length buckets for the GPU reranker reduced average development time by 6.3\%. They preserved scores but raised two-client p95 by 4.7\%. Reversing compilation order changed the apparent winner, and a shared-request check showed 132 versus 99 ms despite lower traffic. Saving bytes did not guarantee faster inference.
+
+Prompt lookup reduced median 128-token summary time from 1,670 to 1,242 ms. A learned GPU draft took 1,911 ms and a CPU draft took 2,625 ms. None of the three alternatives exactly reproduced any of six ordinary long summaries. The tests measured copying and summarization. Short-answer QA has little room to amortize drafting. Text differences require investigation before any claim of equivalent generation.
+
+\subhead{Limits of the evidence}
+The data cover one shared-memory machine, a fixed corpus construction, warm models, bounded output length and in-process clients. Timing variation across seeds is descriptive. System counters include background work and energy readings were unreliable. The serving loop handles independent arrivals and bounded active generation. Network transport, cancellation, production overload control, multi-tenant fairness and online placement switching remain untested.
+
+\dataref{The historical profile stays intact. Run the selected path with \texttt{python -m serving.answer} from the documented environment. Reproduction instructions and the raw evidence index are in \texttt{results/integrated/README.md}.}

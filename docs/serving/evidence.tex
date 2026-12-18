@@ -1,0 +1,162 @@
+\chapterline{02\quad SYSTEM DESIGN}{A request crosses three compute engines}
+
+\newfig{architecture}
+\note{Architecture. The integrated runner separates front-end and generation work. The standard path runs one generation at a time. The paged experiment can admit additional prompts between steps. The CPU performs vector search in every mapping.}
+
+\subhead{What the system does}
+BGE-small-en-v1.5 embeds the prefixed query into 384 normalized floats. CPU cosine search finds 20 passages in a precomputed index. BGE-reranker-base scores each query--passage pair, then Qwen2.5-1.5B-Instruct sees the top three. Generation is greedy, with a 32-token cap and a short-answer prompt. The retrieved text and its order can change the answer before any generator optimization takes effect.
+
+One worker owns embedding, search and ranking. Another owns generation. This permits the next query to reach the GPU while an earlier answer is decoding. Replicating clients does not replicate the models. The arrival process and the ready-prompt queue expose delays that a single inference call would hide.
+
+\subhead{What the original placements established}
+On the ASUS NUC 16 Pro, three devices per neural model give $3^3=27$ mappings. The initial SQuAD study used 100 questions and a 25,880-passage index. With GPU reranking and generation fixed, changing the embedding device moved the median only slightly. Delegating the entire reranker or generator to the NPU increased sequential latency. We kept embedding and generation on GPU and looked for independent work within reranking.
+
+\starttab{llrrrr}
+Embedding & Reranker / generator & Median (ms) & req/s & Recall@3 & F1\\\midrule
+CPU & CPU / CPU & 3,860 & 0.26 & .870 & .340\\
+GPU & GPU / CPU & 1,866 & 0.52 & .870 & .340\\
+GPU & GPU / NPU & 843 & 1.19 & .870 & .382\\
+GPU & NPU / GPU & 573 & 1.73 & .820 & .342\\
+GPU & GPU / GPU & 437 & 2.23 & .870 & .358\\
+\stoptab
+\note{Table 1. Selected warm Phase 1 mappings before the NPU correction. These medians and rounded scores belong to the original cohort. The final comparison uses new matched questions and p95.}
+
+\dataref{Original 27 mappings in \texttt{results/phase1/coverage\_full.csv}. See \texttt{rag\_common.py}, \texttt{placement.py} and \texttt{serving/trial.py} under \texttt{scripts/} for model, placement and serving boundaries.}
+\newpage
+
+\chapterline{03\quad CORRECTNESS AND PLACEMENT}{When does splitting reranking help?}
+
+The NPU can score independent passages while the GPU works. Sending five short pairs to the NPU leaves fifteen on the GPU. Each 15/5 branch can use 128 positions when all its pairs fit, otherwise 256. The 10/10 split uses 256 throughout. We wait for both branches, scatter logits back to the original candidate order and then rank all twenty.
+
+\subhead{A correctness error changed the original conclusion}
+The first fixed 15/5 path retrieved 75.5\% of supporting passages versus 81.5\% for GPU. Replaying identical token tensors in five rows exposed a score spread of 7.2598 on the NPU. Rotation and duplication bypassed retrieval, ranking and calibration. CPU and GPU controls agreed across identical rows.
+
+A one-row token-type embedding table gives every valid index the same learned vector. Before NPU compilation we replaced its Gather output with that constant and allowed broadcasting over tokens and rows. The duplicate spread fell to zero. The maximum deviation from GPU in the layout tests fell from 7.4908 to 0.01341. The corrected 15/5 split reproduced all 100 ordered top threes and restored 81.5\% recall. This identifies a useful graph workaround while leaving the underlying compiler defect unresolved.
+
+\subhead{The corrected policy had a strong fixed competitor}
+With the original channel-wise generator, eight placements were screened on 32 SQuAD questions. The startup rule selected 15/5 in three workloads and 10/10 with two clients. Fresh testing used 48 HotpotQA questions and three seeds. A policy choice is made once before loading the models. The entire corrected campaign covered 172 trials and 7,232 requests.
+
+\starttab{lrrr}
+Workload & Policy vs GPU & 15/5 vs GPU & Policy vs 15/5\\\midrule
+One client & $-0.46\%$ & $+0.57\%$ & $-0.99\%$\\
+Two clients & $-2.11\%$ & $-2.48\%$ & $+0.39\%$\\
+Poisson 1.0/s & $-3.57\%$ & $-3.06\%$ & $-0.52\%$\\
+Poisson 2.5/s & $-6.29\%$ & $-6.91\%$ & $+0.67\%$\\
+\stoptab
+\note{Table 2. Mean paired p95 changes. Negative means faster. Independent executions of the same placement still differ. All methods reached .8854 recall on this cohort.}
+
+\textbf{The conditional policy saved 3.11\% versus GPU but only 0.12\% versus fixed 15/5.} Its extra complexity did not clear the earlier 2\% per-seed margin. Fixed 15/5 also missed that margin in one seed. It cost 4.25 versus 2.08 GiB of peak process memory at 2.5/s. The historical deployment stayed on GPU.
+
+\subhead{The next decision}
+The split helped most under heavier offered load. But moving work off GPU could slow overlapping generation if both accelerators needed the same memory. We needed to measure that interaction before extending the policy to faster models.
+
+\dataref{December 2 results describe the old graph. The corrected evidence is in \texttt{results/phase2/DEC13\_CORRECTNESS.md} and \texttt{results/phase2/corrected-placement/}. Cohorts and timing protocols differ between studies.}
+\newpage
+
+\chapterline{04\quad HARDWARE DIAGNOSIS}{The bottleneck survives a busy GPU}
+
+The Intel Core Ultra 7 356H has an integrated Xe3 GPU and an NPU sharing two 64-bit DDR5 channels with the CPU. At 5,600 MT/s their theoretical bandwidth is 89.6 GB/s. A checked 256 MiB OpenCL copy sustained 77.06 GB/s. The controller counters reported 77.22 GB/s for that copy.
+
+\fig{contention}
+\note{Figure 2. Nine matched windows per condition. Each measured 96 greedy GPU decode steps after 1,024 prompt tokens. Controller reads and writes include all system activity.}
+
+\subhead{Which resource became scarce?}
+Continuous NPU reranking slowed direct GPU decode from 15.54 to 24.32 ms/token while total bandwidth rose from 60.08 to 76.00 GB/s. The earlier GenAI experiment saw a similar relative penalty in thread and process controls. The direct probe isolates decode, uses an FP16 KV cache and gathers only the final hidden position for vocabulary projection. Every matched condition produced the same token IDs.
+
+Intermittent NPU work produced an intermediate 19.44 ms/token. A 256 MiB CPU copy pushed decode to 20.63 ms/token. Tokenization alone and a 64 KiB copy changed it by at most 0.06 ms. GPU clock samples stayed at 2,450 MHz with no throttle flags. Context switches fell slightly under load. This evidence supports shared memory pressure as a contributor. Cache interference, fabric contention and short-lived clock effects remain possible.
+
+\subhead{Why busy time missed the problem}
+Compute-engine activity exceeded 99.9\% in both direct windows. In separate VTune traces of the dominant GEMM, vector execution stalls rose from 60.6\% to 73.7\% while GPU reads dropped from 57.97 to 37.79 GB/s. L3 misses stayed near 75\%. A busy engine can spend more time waiting for data. We therefore target bytes per generated token and measure NPU overlap under real arrivals.
+
+\dataref{The hardware study retains seven VTune traces as kernel and timeline extracts, OpenVINO operator profiles, and raw Linux PMU windows. See \texttt{results/hardware/tables/} for \texttt{contention.csv}, \texttt{kernels.csv} and \texttt{reference.csv}.}
+\newpage
+
+\chapterline{05\quad WORK PER BYTE}{Prefill and decode reward different changes}
+
+During prefill, many known input positions reuse a projection matrix. During autoregressive decode each sequence contributes a new row only after the previous token is chosen. A large share of model weights has to be accessed again for that row. Multiple sequences can amortize this cost if they reach generation together.
+
+\fig{roofline}
+\note{Figure 3. Each point uses estimated useful operations, observed controller bytes and elapsed time from isolated windows. The sloped reference is a measured copy. Horizontal references include theoretical peaks and a measured FP16 GEMM. This is an analytical roofline.}
+
+\subhead{How close is the memory limit?}
+For a matrix product $[M,K][K,N]$ we count $2MKN$ useful operations, adding attention and the vocabulary projection. We omit conversion, normalization and other elementwise work. The 512-token, batch-one decode window used about 101.7 billion useful operations and 29.37 GB over 32 steps. Its arithmetic intensity was 3.46 operations/byte.
+
+At the measured streaming rate those bytes take about 381 ms. At the optimistic INT8 peak of 40.14 TOPS the arithmetic takes about 2.53 ms. The larger reference approaches the observed 431 ms. Prefill used about 429 operations/byte and took 75.9 ms against memory and compute references of 41.3 and 34.0 ms. The reference times may overlap. Decoding offers more leverage for bandwidth reduction.
+
+\subhead{Can independent sequences share weight reads?}
+At 512 input tokens, going from one to eight synchronized sequences raised aggregate throughput from 74.13 to 410.18 tokens/s. Traffic per output token fell from 918 to 133 MB. Each step took longer, 19.50 instead of 13.47 ms. Eight independently arriving clients may never produce eight ready rows. We test that separately in the serving experiment.
+
+The direct probe uses 28 layers, two KV heads and 128 dimensions per head. FP16 keys and values occupy $28\times2\times128\times2\times2=28{,}672$ bytes per position, or 28 MiB per 1,024-token sequence. This logical estimate excludes runtime page and allocator overhead.
+
+\dataref{Work model and timing code in \texttt{scripts/hardware/}. The seven repeats per shape are summarized in \texttt{roofline.csv}.}
+\newpage
+
+\chapterline{06\quad MODEL OPTIMIZATION}{Spend fewer bytes without losing the answer}
+
+We exported one pinned Qwen2.5-1.5B-Instruct checkpoint with Optimum Intel and NNCF. Speed tests generated 32 tokens from varying prefixes near 1,037 tokens. Quality tests allowed natural stopping on 48 fixed HotpotQA prompts, verifying the ranked passages and prompt hashes across variants.
+
+\fig{precision}
+\note{Figure 4. GenAI model trials with and without a continuous NPU competitor. Quality is measured separately. The two full variants compress the shared embedding and vocabulary table.}
+
+\subhead{Changing the group size recovered quality}
+Direct FP16, INT8 and symmetric channel-wise INT4 decode moved 3,133, 1,595 and 933 MB per step. Their GenAI times were 41.68, 21.90 and 14.03 ms/token. Yet F1 fell to .238 for channel-wise INT4, versus .530 for FP16 and .561 for INT8. A single scale can represent a wide range poorly. Giving groups of 128 weights separate scales restored F1 to .520 at 14.38 ms/token. First-token top choices matched FP16 in 13/16 probes versus 6/16 for channel-wise. Group 64 reached .542 at 15.86 ms/token. We advanced the faster grouped option.
+
+\subhead{Compressing a shared table saved another pass over memory}
+The 1,536 by 151,936 tied embedding and output table occupied about 233 MB at eight bits. Applying \texttt{--all-layers} to grouped INT4 cut model storage from 909.9 to 796.4 MB. OpenVINO attributed 2.89 versus 1.51 ms to the projection. Direct traffic fell from 958 to 845 MB/step. In a matched repeat, GenAI decode fell from 14.40 to 12.94 ms/token. Under continuous NPU load it fell from 23.00 to 20.44. Both remained sensitive to contention.
+
+That change affects input embeddings too. Full group 128 scored .495 on these 48 prompts, a paired difference of $-.025$ with a 95\% bootstrap interval of $[-.100,+.038]$. Its score exceeded standard grouping in an earlier 32-question pipeline comparison. Full channel-wise was fastest at 12.58 ms/token yet scored only .222. We retained the two grouped variants and the original as the serving baseline.
+
+\dataref{See \texttt{gpu.csv}, \texttt{head.csv}, \texttt{logits.csv} and \texttt{decoder-operators.csv} in \texttt{results/hardware/tables/}. Dynamic activation quantization and INT8 GEMMs preclude inferring arithmetic precision from weight storage alone.}
+\newpage
+
+\chapterline{07\quad SELECTION}{A faster generator changes the split decision}
+
+\subhead{A new test with a common retrieval index}
+We excluded 848 prior HotpotQA IDs and matching normalized questions. We drew 144 new questions without replacement, added 1,406 passages to the existing index and used the same 27,286 passages throughout. We reserved 96 questions for testing. On the first 48, each of nine configurations ran with one and two clients under two paired orders, for 1,728 measured responses. Each configuration loaded once per seed, warmed the full path and reversed workload order in the second round.
+
+\starttab{llrrrrrr}
+INT4 model & GPU/NPU & 1C p95 & 2C p95 & 1C req/s & 2C req/s & F1 & GiB\\\midrule
+Channel & 20/0 & 588 & 1,010 & 2.71 & 2.77 & .259 & 1.67\\
+Channel & 15/5 & 584 & 989 & 2.77 & 2.86 & .259 & 3.77\\
+Channel & 10/10 & 620 & 990 & 2.52 & 2.88 & .259 & 2.62\\
+Group 128 & 20/0 & 288 & 527 & 4.44 & 4.64 & .410 & 1.68\\
+\textbf{Group 128} & \textbf{15/5} & \textbf{281} & \textbf{502} & \textbf{4.66} & \textbf{4.93} & \textbf{.410} & \textbf{3.80}\\
+Group 128 & 10/10 & 312 & 495 & 4.02 & 4.99 & .410 & 2.64\\
+Full group 128 & 20/0 & 294 & 537 & 4.42 & 4.62 & .431 & 1.68\\
+Full group 128 & 15/5 & 287 & 511 & 4.64 & 4.89 & .431 & 3.79\\
+Full group 128 & 10/10 & 318 & 504 & 4.02 & 4.97 & .431 & 2.65\\
+\stoptab
+\note{Table 3. Development means of trial p95 (ms) and throughput, with peak serving RSS. Recall@3 was .8542. The grouped export that decoded faster at fixed length did not minimize natural p95.}
+
+\subhead{Which advantages repeated?}
+For each workload we required recall within .01 of the original GPU, F1 within .02 of both GPU references (original and standard group 128), and peak serving RSS no higher than 5 GiB. Throughput had to retain 98\% of both the original and the same model on GPU. We minimized the equal-weight mean of paired p95 ratios to the original. A split also had to beat its own GPU control by at least 2\% on each seed averaged over the two workloads.
+
+For the original, fixed 15/5 improved this average by only 1.4\% and 1.3\%. For standard group 128 it improved by 3.4\% and 3.6\%. With one client, GPU reranking used about 100 ms for either export while mean generation fell from 266 to 122 ms. Reranking rose from about 27\% to 45\% of mean response time. A small absolute saving now matters more.
+
+\textbf{We froze standard group 128 with fixed 15/5.} Choosing 10/10 just for two clients saved another 0.8\% and 0.6\% on the development traces. That missed the 2\% per-seed threshold for adapting placement. The earlier rule remains an independently executed comparator.
+
+\dataref{Selection criteria in \texttt{results/integrated/PLAN.md}. The immutable development result is \texttt{raw/frozen.json} there. The thresholds are practical tolerances on measured means, not statistical equivalence tests.}
+\newpage
+
+\chapterline{08\quad SERVING EXPERIMENT}{Can batching help an arriving request?}
+
+\subhead{Keep state with the request}
+The original GenAI path runs one prompt at a time. On the paged path we use OpenVINO GenAI's continuous batching API. The GPU runtime manages KV blocks. The host assigns a unique handle to each prompt, admits ready prompts between steps, reads each handle's new IDs, detokenizes completed answers and frees their slots. It never reorders answers by batch position. Prefix caching is disabled. We request a 1 GB cache and a 1,024-token step budget.
+
+At eight closed clients we screen the standard runtime, a single paged sequence, and caps of two and four. We also test waiting up to 20 ms from the first ready prompt when idle at cap four. Each option runs on GPU and 15/5 with two new orders of the same development questions. Natural answers and fixed 32-token continuations are separate. The primary batch screen ranks natural throughput after quality and memory checks. An active handle can be in prefill or decode. The cap does not specify the actual matrix dimensions.
+
+\subhead{Two controls changed the implementation}
+The bulk generation call returned a batch total of twelve generated tokens on each result of a two-by-six smoke test. We count IDs separately on each handle. A second check caught a 29-token deficit on every prompt in an initial paged trial. Supplying token tensors bypassed the chat formatting applied by the standard text API. We excluded that attempt and added the Qwen chat template before tokenization. The corrected smoke test matched all eight prompt hashes and input lengths, while two answers still differed. We check text, F1 and retrieval independently.
+
+\subhead{Measure the user-visible boundary}
+A closed client issues its next request on completion. For open load, a separate producer follows exponential intervals, even when service falls behind. The clock starts at scheduled arrival. Each timestamped request satisfies
+\[
+T_{\mathrm{response}}=W_{\mathrm{front}}+S_{\mathrm{front}}+W_{\mathrm{ready}}+S_{\mathrm{generation}}.
+\]
+Generation residence includes any time interleaved with other active handles. We record first-token latency at generation and estimate it from arrival by adding both queue waits and front service. The standard runtime reports internal token timing. The paged loop timestamps returned token IDs per step. These measurements exclude client networking.
+
+\subhead{Control selection bias}
+Before opening the held-out outcomes, we freeze the latency candidate and batch screen, prescribe three orders and derive three common offered rates from the development plateau. We keep the one-sequence paged control to separate changing runtime from admitting more work. For long queues we report throughput through drain and backlog at the last arrival. An overloaded stream can briefly sustain a high completion rate while its users wait much longer.
+
+\dataref{See \texttt{scripts/serving/queueing.py}, \texttt{paged.py}, \texttt{design.py} and \texttt{analysis.py}. Development-only rejected trials are separated under \texttt{results/integrated/raw/excluded-template/}.}
+\newpage

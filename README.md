@@ -1,193 +1,90 @@
-# Profile-Driven Device Placement for a RAG Pipeline
+# Hardware-aware RAG serving on an Intel NUC
 
-CSE 291A (Fall 2026), Option 2. Which processor should each stage of an edge RAG pipeline run on, when the CPU, integrated GPU (iGPU) and NPU share one DRAM? Phase 1 profiled every stage on every device. Phase 2 built a workload-aware placement policy and evaluated it on held-out questions.
+**Cheng-Yang Wu**
 
-```
-Query → S1 embed → vector search → S2 rerank → S3 generate
-```
+How quickly can one shared-memory computer answer questions accurately as load increases? I extended an earlier retrieval-augmented generation (RAG) pipeline to measure how model compression, device placement and request queues affect response time and answer quality.
 
-| Stage | Model | Format |
-|---|---|---|
-| S1 | bge-small-en-v1.5 | OpenVINO FP16, static shape `[b, 64]` |
-| Search | exact cosine similarity (numpy, CPU, about 4 ms) | not a placement choice |
-| S2 | bge-reranker-base | OpenVINO FP16, 256-token static shapes. Adaptive 15/5 can use 128 tokens when its assigned pairs fit. |
-| S3 | Qwen2.5-1.5B-Instruct | OpenVINO INT4, symmetric channel-wise |
+**The selected system uses symmetric group-128 INT4 Qwen on the integrated GPU and reranks 15 passages on GPU and five on NPU.** On 96 previously unseen HotpotQA questions, it lowered mean paired p95 by **48.0%**, raised throughput by **55.4%** and improved answer F1 from **0.355 to 0.551** versus the original all-GPU baseline across one and two clients. Recall@3 stayed at 0.844. The cost was 3.80 GiB of warm process memory versus 1.67 GiB. The new profile is opt-in.
 
-**December 2 submission.** Both phases have run on the ASUS NUC 16 Pro. Phase 1 assigned each whole model to one device and found all-iGPU fastest for sequential requests. In Phase 2 the runner picks a placement when the workload starts and can split the reranker's 20 candidates between the iGPU and NPU. On 100 fresh HotpotQA questions, the policy reached **81.5%** supporting-passage recall versus **75.5%** for the best fixed split chosen on development data. Across four equally weighted workloads it had **2.38% higher throughput** and **0.75% higher p95** response time than that split.
+[Technical report](docs/serving/report.pdf) · [Plan and selection criteria](results/integrated/PLAN.md) · [Measurements and reproduction](results/integrated/README.md) · [Hardware setup](docs/setup.md)
 
-A [December 13 correctness audit](results/phase2/DEC13_CORRECTNESS.md) traced the original 15/5 recall loss to the compiled NPU reranker path. The corrected split matched all-iGPU on the 100 held-out questions. The published timing comparison used the original implementation.
+![Request flow through the two queues, embedding, CPU search, reranker, generator and shared DRAM](results/integrated/figures/architecture.png)
 
-**Corrected placement result, December 14.** Testing eight placements in four workloads selected adaptive 15/5 for one client and both Poisson rates, and 10/10 for two clients. On fresh questions this policy lowered p95 by 3.11% versus all-iGPU and 0.12% versus fixed 15/5, averaged equally across workloads and seeds. The conservative deployment rule retains all-iGPU. The tested conditional alternative can be run with `--profile results/phase2/corrected-placement/frozen.json`. [Selection matrix, held-out comparisons and reproduction](results/phase2/corrected-placement/README.md)
+## What improved
 
-## Final report and supporting results
+The full study recorded **36,576 timed requests in 303 windows**. It used 48 development questions and 96 held-out questions. The primary comparison repeated those 96 in three orders with warm models. Each closed client submits its next question only after its previous answer. The table gives means of per-trial p95 values and throughputs. Peak process RSS is the largest sampled value. The 48.0% headline is calculated from paired ratios within workloads and seeds.
 
-| What to review | Where to find it |
-|---|---|
-| Final project report | [PDF for submission](paper/final/final_report.pdf) · [editable LaTeX](paper/final/final_report.tex) |
-| Phase 1 stage times and whole-stage placements | [Profiling report](paper/phase1_4page/phase1_report.pdf) · [all 27 measured placements](results/phase1/coverage_full.csv) |
-| Phase 2 development sweep and baseline eligibility | [All seven implementations](results/phase2/dec02-fixed-baseline.json) · [trial measurements](results/phase2/dec02-trials.csv) |
-| Held-out results, figures and uncertainty | [Per-workload results](results/phase2/DEC02_RESULTS.md) · [absolute measurements](results/phase2/dec02-groups.csv) · [paired comparisons and intervals](results/phase2/dec02-policy-comparisons.csv) |
-| Earlier split experiments, NUC reproduction and validation | [Experiment guide and run locations](results/phase2/README.md) · [final verification record](results/phase2/dec02-verification.json) |
-| Requirement checklist and submission status | [`progress.md`](progress.md) |
+| Generator and reranking | One-client p95 | Two-client p95 | Two-client req/s | F1 | Peak RSS |
+|---|---:|---:|---:|---:|---:|
+| Original all-CPU reference | 4,163 ms | — | — | .334 | 4.51 GiB |
+| Original channel-wise INT4, GPU | 586 ms | 1,068 ms | 3.01 | .355 | 1.67 GiB |
+| Original, corrected startup policy | 579 ms | 1,036 ms | 3.17 | .355 | 3.78 GiB |
+| Group 128, GPU | 318 ms | 564 ms | 4.48 | .551 | 1.66 GiB |
+| **Group 128, fixed 15/5** | **312 ms** | **542 ms** | **4.73** | **.551** | **3.80 GiB** |
+| Group 128, fixed 10/10 | 335 ms | 534 ms | 4.83 | .551 | 2.64 GiB |
+| Group 128, corrected startup policy | 313 ms | 536 ms | 4.82 | .551 | 3.81 GiB |
+| Full group 128, GPU | 305 ms | 532 ms | 4.64 | .515 | 1.68 GiB |
 
-The final report embeds its tables and figures in the LaTeX source. To rebuild the PDF, run `pdflatex final_report.tex` twice from `paper/final/`.
+At one client the CPU, original GPU and selected system served 0.288, 2.93 and 4.51 requests/s. The selected system reached 15.7 times the CPU rate.
 
-## Phase 1 results: whole-stage placement
+**Why the latency fell.** Answers averaged 13.71 tokens on the original model and 5.02 on the selected system. At exactly 32 generated tokens, two-client p95 was 1,204 versus 1,213 ms. Most of the natural improvement came from earlier stopping with better answers. The smaller full group-128 export gave a genuine equal-length improvement to 1,147 ms but missed the test quality guard. [Trial data](results/integrated/tables/trials.csv) · [Question-level comparisons](results/integrated/tables/verification.json)
 
-Report: [`paper/phase1_4page/phase1_report.pdf`](paper/phase1_4page/phase1_report.pdf).
+![Natural and equal-length two-client p95](results/integrated/figures/ablation.png)
 
-Sequential end-to-end runs on 100 SQuAD dev questions (20 candidates, top-3 passages, S1 on the iGPU):
+## How the evidence led to this design
 
-| S2 | S3 | Median (ms) | q/s | recall@3 | F1 |
-|---|---|---:|---:|---:|---:|
-| iGPU | iGPU | **437** | **2.23** | 0.87 | 0.36 |
-| NPU | iGPU | 573 | 1.73 | 0.82 | 0.34 |
-| iGPU | NPU | 843 | 1.19 | 0.87 | 0.38 |
-| iGPU | CPU | 1866 | 0.52 | 0.87 | 0.34 |
-| CPU | CPU | 3845 | 0.26 | 0.87 | 0.34 |
+1. **Choose where to look.** The [27 original placements](results/phase1/coverage_full.csv) favored GPU execution of all three neural models for sequential work. Exact CPU search stayed fixed. Reranking provided 20 independent pairs, making it the practical split point.
+2. **Check that offloading is correct.** A split originally lost six recall points. Repeating the same rows localized a discrepancy to the NPU execution path. [Folding a redundant embedding lookup](results/phase2/DEC13_CORRECTNESS.md) recovered all 100 ordered top threes on the original check. Pre-fix timing and recall belong to the historical implementation.
+3. **Identify the limiting resource.** The GPU stayed over 99.9% busy while concurrent NPU work increased isolated decode from 15.54 to 24.32 ms/token. Memory-controller bandwidth rose from 60.08 to 76.00 GB/s near a 77.06 GB/s streaming reference. VTune showed more vector stalls. [Controls](results/hardware/tables/contention.csv) support memory pressure as a contributor. The [roofline](results/hardware/figures/roofline.png) uses estimated useful work and measured traffic.
+4. **Improve the generator.** On a separate 48-prompt fixture, moving from channel-wise to group-128 weights recovered F1 from .238 to .520 at 14.03 versus 14.38 ms/token. [Compressing the tied vocabulary table](results/hardware/tables/head.csv) cut grouped decode to 12.94 from 14.40 ms/token in a matched repeat. These are model probes. The final choice uses task performance.
+5. **Retest placement.** The [development matrix](results/integrated/raw/matrix/) crossed three generators and three fixed placements. A configuration had to retain retrieval and generation quality, fit 5 GiB RSS and preserve throughput. The [frozen choice](results/integrated/raw/frozen.json) passed all three independent primary orders. Against the same grouped model on GPU, 15/5 reduced equal-workload p95 by 2.46%, 2.58% and 3.86%. The conditional rule failed to beat fixed 15/5 by 2% consistently. Use grouped GPU when process memory matters more.
+6. **Test real load.** The [queue runner](scripts/serving/queueing.py) drives closed clients and scheduled Poisson arrivals. The [paged backend](scripts/serving/paged.py) admits individual prompts between OpenVINO GenAI steps. A fixed-length benefit did not carry over to short-answer quality. Compact GPU reranking and speculative decoding remain [research experiments](docs/hardware/report.pdf).
 
-- All 9 stage × device pairs run with no silent fallback, and all 27 mappings were measured.
-- All-iGPU had the highest sequential throughput. Across the three embedding devices, the largest spread in median latency with the other stages fixed was 28 ms.
-- An NPU reranker lowers recall@3 and helps only near saturation: +4% closed-loop throughput, with the same Poisson capacity within noise (about 2.4 q/s).
-- Concurrent NPU reranking slowed iGPU decoding by 58% in both the thread and process controls, consistent with contention for shared hardware resources.
-- Quality differences come from 100 questions and have no confidence intervals. Energy was not measured.
+## Where the system saturates
 
-## December 2 results: original workload-aware placement
+With the selected configuration, throughput rose from 4.51 to 4.73 requests/s from one to two clients, then stayed near 4.74 through sixteen. Mean waiting rose from 88 ms at two to 2.89 s at sixteen while mean service remained around 333 ms. At 4.7 offered requests/s, independent arrivals gave 4.75 s p95 and a mean 22 requests still outstanding at the last arrival. In [longer 576-request windows](results/integrated/raw/capacity/), 4.3 offered requests/s was the highest tested rate that passed both the completion-rate and backlog guards on every seed. It still produced 4.67 s mean p95. A tighter latency objective needs a lower offered rate.
 
-Phase 2 keeps embedding and generation on the iGPU and exact search on the CPU, and decides where the reranker scores its 20 candidate passages. A split of 18/2 means 18 passages on the iGPU and two on the NPU; the top three passages form the generation context. [`scripts/placement.py`](scripts/placement.py) chooses once per workload, before model initialization, using the rules and score calibration frozen in [the November profile](results/phase2/nov29-policy.json).
+![Measured scaling from one to sixteen clients](results/integrated/figures/scaling.png)
 
-| Scenario | Reranking placement chosen by the policy |
-|---|---|
-| One client (`sequential`) | Send the two longest tokenized pairs to the NPU and the other 18 to the iGPU. Calibrate the two NPU scores, then recheck offloaded passages close to the third-place cutoff on the iGPU. |
-| Two closed-loop clients (`two-client`) | Send the two shortest pairs to the NPU and the other 18 to the iGPU. Merge the scores in original candidate order. |
-| Poisson arrivals (`bursty`) | Keep all 20 passages on the iGPU. |
+**What batching changed.** With eight clients and 32 forced outputs, 15/5 serving improved from 1.74 to 2.44 requests/s using four paged slots and a 20 ms coalescing window. GPU-only batching reached 2.75. On natural answers, the 15/5 batch candidate reached 4.76 versus 4.74 requests/s, raised p95 from 1.98 to 2.04 s and lowered F1 from .551 to .515. This candidate stays experimental. The earlier 74 to 410 tokens/s result measured a static model batch.
 
-**Final comparison (December 2).** A development sweep of seven fixed strategies, all-iGPU plus six split implementations (56 trials, 60 SQuAD questions) selected **15 GPU / 5 shortest NPU** (`5-short-adaptive-raw`) as the best single fixed strategy. The policy and the fixed strategies then ran 60 held-out trials (6,000 requests) on 100 new HotpotQA questions with three paired order/arrival seeds. Changes below are policy minus that fixed winner; negative p95 changes are faster.
+## Run and verify
 
-| Workload | Policy reranking | p95 change | Throughput change | Recall@3 change | Answer F1 change |
-|---|---|---:|---:|---:|---:|
-| One client | 18 iGPU / 2 longest NPU, iGPU recheck | +0.5% | +4.4% | +6.0 pp | +4.3 pp |
-| Two clients | 18 iGPU / 2 shortest NPU | +0.1% | +4.3% | +6.0 pp | +3.8 pp |
-| Poisson, 1 request/s | All-iGPU | −2.2% | −0.0% | +6.0 pp | +3.8 pp |
-| Poisson, 2.5 requests/s | All-iGPU | +4.6% | +0.8% | +6.0 pp | +3.8 pp |
-
-- **Quality, not speed, separates the policy from the fixed winner.** Offloading five passages lowered Recall@3 to 75.5%; every policy placement kept 81.5%. Equal-weight means: +2.38% throughput, +0.75% p95.
-- **All-iGPU is nearly as good.** It also reached 81.5% recall. The policy's NPU splits raised throughput over all-iGPU by only 1.2% (one client) and 1.5% (two clients), at a memory cost: peak process RSS of 3.40 vs 2.05 GiB for one client.
-- **Whole-stage NPU offload hurt.** In the November 27 study, moving the entire reranker to the NPU at high load raised held-out p95 by 10.9% and lowered recall.
-- **A possible better bursty rule, found after the fact.** At 2.5 requests/s the fixed 18/2-longest split had a lower pooled p95 than the policy's all-iGPU choice (6.49 s vs 7.21 s) with more memory (3.54 vs 2.11 GiB). The published policy is still the one frozen before evaluation.
-- **Limitations.** One NUC, warm requests, 20 rerank candidates, 100 held-out questions and three timing seeds. Energy was not measured.
-
-Full tables with absolute p95, throughput and memory: [`results/phase2/DEC02_RESULTS.md`](results/phase2/DEC02_RESULTS.md).
-
-### How Phase 2 got there
-
-| Study | What it showed |
-|---|---|
-| Nov 27, whole-stage policy | Choosing the NPU for the whole reranker at high load raised p95 by 10.9% on 150 held-out questions. |
-| Nov 28, split reranking | Splitting candidates across both devices worked; 15/5 raised two-client throughput about 5% but cost about 5.8 pp recall. |
-| Nov 29, scores and quality | Development screening found the two 18/2 rules. On 200 new questions, offloading the two shortest passages raised two-client throughput 1.5% and kept the same top three passages on every question. |
-| Dec 2, policy vs best fixed | The final held-out comparison above. |
-
-Details, protocol and saved evidence for each study: [Phase 2 experiment guide](results/phase2/README.md).
-
-## Repository layout
-
-| Path | Contents |
-|---|---|
-| `config.yaml` | NUC paths, model names and base dataset locations |
-| `scripts/rag_common.py` | Shared pipeline code: encoders, index, LLM, `RemoteLLM`, EM/F1, run folders |
-| `scripts/build_corpus.py`, `scripts/build_index.py` | Build the corpus and the passage index |
-| `scripts/smoke.py` | Support-matrix smoke test |
-| **Phase 1** | |
-| `scripts/harness.py` | Measurement harness |
-| `scripts/run_phase1*.sh`, `scripts/run_s3_rerun.sh` | Experiment drivers, one write-once run folder each |
-| `scripts/analyze_phase1.py`, `scripts/analyze_phase1c.py` | Tables and figures from a run folder |
-| `results/phase1/` | Measurements for all 27 whole-stage placements |
-| `paper/phase1_4page/`, `paper/merged/` | Phase 1 report, earlier draft and their figures |
-| **Phase 2** | |
-| `scripts/placement.py`, `phase2_profile.json` | Workload selector, split reranker and frozen profile |
-| `scripts/placement_cohort.py`, `scripts/compare_placement.py`, `scripts/report_placement.py` | Prepare the held-out cohort, run matched trials and summarize results |
-| `results/phase2/` | Experiment guide, trial measurements, baseline selection and held-out comparisons |
-| `paper/final/` | Final project report covering both phases, with self-contained source |
-| **Project notes** | |
-| `proposal.md`, `progress.md`, `CLAUDE.md` | Proposal, requirement checklist, full project notes |
-
-Models, datasets, caches and `runs/` are gitignored and stay on the lab machine.
-
-## Setup
-
-Tested on an Intel Core Ultra 7 356H (Arc iGPU, NPU, 96 GB DDR5) with Ubuntu 24.04, kernel 7.0 and NPU driver 1.33.0.
+**Offline checks.** The first two commands print the selected and historical profiles using only Python. Use Python 3.12 or later for the complete test suite and analysis. No model downloads or NUC access are required.
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install openvino==2026.4.1 openvino-genai==2026.4.1.0 openvino-tokenizers==2026.4.1.0 \
-  optimum-intel==2.2.0 nncf==3.4.0 transformers==5.5.4 datasets==5.0.1 numpy pandas matplotlib
-```
-
-There is no requirements file; these are the main packages. Each run folder holds the exact `pip_freeze.txt`. On the lab NUC the team environment already exists at `/data/project-01/.venv`; the commands below write `.venv/bin/python` for a local checkout.
-
-`config.yaml` uses absolute paths under `/data/project-01`. Change them to run elsewhere.
-
-**Models.** These commands are reconstructed from the project notes, as there is no export script. S3 must be symmetric: an asymmetric export generates garbage on the NPU.
-
-```bash
-.venv/bin/optimum-cli export openvino -m BAAI/bge-small-en-v1.5 --task feature-extraction --weight-format fp16 models/bge_small_en_v15_ov_fp16
-.venv/bin/optimum-cli export openvino -m BAAI/bge-reranker-base --task text-classification --weight-format fp16 models/bge_reranker_base_ov_fp16
-.venv/bin/optimum-cli export openvino -m Qwen/Qwen2.5-1.5B-Instruct --weight-format int4 --sym --ratio 1.0 --group-size -1 models/qwen25_1_5b_ov_int4_sym_cw
-```
-
-**Data.** Place the SQuAD v1.1 training and validation Parquet files in `datasets/rag-squad/raw/plain_text/` and the HotpotQA distractor validation file in `datasets/rag-hotpotqa/raw/distractor/`. Then build the 25,880-passage corpus and its index.
-
-```bash
-.venv/bin/python scripts/build_corpus.py
-.venv/bin/python scripts/build_index.py GPU
-```
-
-## Running
-
-### Phase 1: profiling
-
-```bash
-# One stage on one device
-.venv/bin/python scripts/harness.py stage S2 --device NPU --cands 20
-
-# End to end: sequential, overlapped, or under load
-.venv/bin/python scripts/harness.py e2e --map S1=GPU,S2=GPU,S3=GPU
-.venv/bin/python scripts/harness.py e2e --map S1=GPU,S2=NPU,S3=GPU --overlap
-.venv/bin/python scripts/harness.py e2e --map S1=GPU,S2=GPU,S3=GPU --arrival poisson --rate 2.0
-
-# S3 decode next to a reranker on another device
-.venv/bin/python scripts/harness.py contend --device GPU --agg-device NPU --aggressor rerank --mode process
-
-# Full experiments and analysis
-bash scripts/run_phase1.sh
-.venv/bin/python scripts/analyze_phase1.py runs/<run-folder>
-```
-
-Results are JSONL rows, written to `scratch/` unless `--out` is set. Run scripts create `runs/<date>_<host>_<name>/` with the code snapshot, environment and raw results; treat these folders as write-once.
-
-### Phase 2: placement
-
-Inspect a decision on any machine. `--show` prints the chosen strategy without loading models and needs only the standard library. Bursty traffic needs an offered rate.
-
-```bash
-python3 scripts/placement.py --scenario sequential --show
+PYTHONPATH=scripts python3 -B -m serving.answer --show
 python3 scripts/placement.py --scenario two-client --show
-python3 scripts/placement.py --scenario bursty --rate 2.5 --show
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-analysis.txt
+make test
+make reproduce
 ```
 
-Run one trial on the NUC, either with the policy or with a fixed strategy (`gpu`, `npu`, `2-short-fixed-raw`, `2-long-fixed-boundary`, `4-short-packed`, `5-short-adaptive-raw`, `8-short-fixed-raw`, `10-short-fixed-raw`):
+The tests verify both measurement archives. Rebuilt tables go to `scratch/reproduced/` so the published results stay intact.
+
+**Hardware inference.** On a [configured NUC](docs/setup.md), activate the inference environment, ensure the [pinned export and index](results/integrated/README.md#repeat-on-the-nuc) exist and supply newline-delimited questions. The opt-in process defaults to the base corpus. Pass the measured supplement for matching results.
 
 ```bash
-.venv/bin/python scripts/placement.py --scenario two-client --strategy policy --seed 11 --out <new-file>.jsonl
+source /data/project-01/.venv/bin/activate
+export T=/data/project-01/scratch/hardware-dec15
+source scripts/hardware/environment.sh
+printf '%s\n' '{"id":1,"question":"Which country is Paris in?"}' | \
+  python -B -m serving.answer --cohort /data/project-01/runs/2026-12-17_0052-integrated/cohort
 ```
 
-The full December 2 comparison takes three commands: `placement_cohort.py` builds the fresh held-out cohort, `compare_placement.py` runs the development sweep, freezes the fixed comparator and executes the matched held-out trials, and `report_placement.py` checks and summarizes them. For a single `placement.py` trial, `--split eval` without `--cohort` uses the original HotpotQA evaluation questions; the December comparison passes the fresh cohort explicitly. The [Phase 2 experiment guide](results/phase2/README.md#reproduce-on-the-lab-nuc) has the exact commands and the cache and environment variables needed on the NUC.
+The [reproduction guide](results/integrated/README.md) covers the complete offline reduction, trial schema and a fresh hardware run. The system uses OpenVINO on one Intel Core Ultra 7 356H, with local in-process clients. It has no network front end, production SLO or online placement switching. All performance claims apply to the documented warm workloads.
 
-## Known issue
+## Read the project
 
-An NPU `LLMPipeline` and any other NPU model in one process fail at first inference (`zeMemAllocHost`, `ZE_RESULT_ERROR_INVALID_NULL_HANDLE`). This worked on Oct 27 and the cause of the change is unknown. As a workaround, `harness.py e2e --s3-process auto` runs S3 in its own process when needed, which adds 0.4–0.6 ms per call.
+| Area | Entry points |
+|---|---|
+| Project guides | [Code](scripts/README.md) · [Reports](docs/README.md) · [Results](results/README.md) |
+| Selected implementation | [Answer interface](scripts/serving/answer.py) · [Configuration](results/integrated/selected.json) · [Measured runner](scripts/serving/trial.py) · [Policy guard](scripts/serving/policy.py) |
+| Data and tools | [Trial summaries](results/integrated/tables/summary.csv) · [Raw NDJSON](results/integrated/raw/) · [Tests](tests/) · [Report source](docs/serving/report.tex) |
+| Earlier work | [Archived overview](docs/baseline.md) · [Original placement study](docs/placement/final_report.pdf) · [Corrected study](results/phase2/corrected-placement/README.md) · [Hardware report](docs/hardware/report.pdf) |
 
-## Authors
+## Project history
 
-Ting-Yu Yu, Cheng-Yang Wu, Jonas Tsai, Vincent Chen
+I developed the hardware profiling and serving experiments as an independent extension of the original device placement study. Ting-Yu Yu, Cheng-Yang Wu, Jonas Tsai and Vincent Chen built and evaluated the original pipeline together. The [earlier study](docs/placement/final_report.pdf) documents that baseline.

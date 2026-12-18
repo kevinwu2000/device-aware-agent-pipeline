@@ -1,0 +1,11 @@
+{
+  "model": "i4s128",
+  "weights_sha256": "c25ff4a4fceb5bd5dd18990abdf601b7008c16f96a3e9a1a51797b43dc1ae113",
+  "placement": "5-short-adaptive-raw",
+  "generation_device": "GPU",
+  "max_new_tokens": 32,
+  "candidate_count": 20,
+  "context_count": 3,
+  "source": "2026-12-17_0052-integrated",
+  "selection": "i4s128/15"
+}

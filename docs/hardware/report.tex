@@ -1,0 +1,269 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[letterpaper,left=.85in,right=.85in,top=.83in,bottom=.82in,headheight=14pt,headsep=17pt,footskip=27pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,graphicx,xcolor}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,urlcolor=blueink,linkcolor=blueink]{hyperref}
+\definecolor{ink}{HTML}{152C40}
+\definecolor{blueink}{HTML}{1C67AB}
+\definecolor{teal}{HTML}{007C70}
+\definecolor{muted}{HTML}{50677A}
+\definecolor{rulegray}{HTML}{C7D4DD}
+\color{ink}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\bfseries\color{teal}EDGE INFERENCE\quad /\quad HARDWARE STUDY}
+\fancyhead[R]{\footnotesize\sffamily\color{muted}December 2026}
+\fancyfoot[L]{\scriptsize\sffamily\color{muted}Core Ultra 7 356H\quad /\quad OpenVINO 2026.4.1\quad /\quad Qwen2.5-1.5B-Instruct}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.5pt}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\chapterline}[2]{\noindent{\sffamily\bfseries\color{teal}\small #1}\par\vspace{1pt}{\fontsize{22}{25}\selectfont\sffamily\bfseries #2\par}\vspace{4pt}}
+\newcommand{\subhead}[1]{\par\vspace{3pt}{\large\sffamily\bfseries #1}\par\vspace{-2pt}}
+\newcommand{\note}[1]{{\footnotesize\sffamily\color{muted}#1\par}}
+\newcommand{\fig}[1]{\par\smallskip\noindent\includegraphics[width=\linewidth]{../../results/hardware/figures/#1.pdf}\par}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\hypersetup{pdftitle={Profiling GPU inference on a shared-memory Intel NUC},pdfauthor={Cheng-Yang Wu}}
+\begin{document}
+
+\chapterline{01\quad CONTENTION}{Why NPU reranking slows GPU decoding}
+{\sffamily\color{muted}Cheng-Yang Wu\par}
+\medskip
+
+\textbf{A continuous NPU reranker increased median GPU decode time from 15.54 to 24.32 ms per token.} Total DRAM traffic rose from 60.1 to 76.0 GB/s, close to the 77.1 GB/s sustained by a large GPU copy. CPU streaming copies also slowed the GPU. These controls implicate the shared memory system, although they cannot assign the full penalty to DRAM alone.
+
+\fig{contention}
+\note{Figure 1. Nine matched windows per condition. Bars show medians. Each window contains 96 greedy decode steps following a 1,024-token prefill. The two memory controllers count all traffic on the machine.}
+
+\subhead{How the experiment differs from the original result}
+The December 14 report compared 14.0 and 22.1 ms/token with OpenVINO GenAI. This follow-up uses the same deployed symmetric INT4 weights and a separate process for the competing load. Direct OpenVINO requests let us read counters immediately around decode, separately from prefill. We retain only the last logit position, request an FP16 KV cache, reset state and replay identical token IDs. The two protocols give similar relative slowdowns, 58\% and 56.5\%, with different absolute times.
+
+Three randomized condition orders each cover three distinct inputs. All six conditions returned the same token sequence for each matched input. A continuous NPU worker repeatedly scored 20 pairs of 256 tokens with the corrected model. Adding 160 ms after each batch lowered NPU busy time from 99.8\% to 58.1\% and brought decode time down to 19.44 ms/token.
+
+\subhead{What the controls tell us}
+A 256 MiB CPU copy raised decode time to 20.63 ms/token. A 64 KiB copy and tokenization alone left the median within 0.06 ms of the isolated run. The GPU reported 2,450 MHz in every decode sample, with no throttle flags. The GPU process used about one CPU core throughout. Context switches per second fell from 381 to 357 under NPU load. These observations weaken explanations based on sustained downclocking or CPU scheduling alone.
+
+Median compute engine busy time exceeded 99.9\% in both conditions. In a separate VTune trace of the dominant projection kernel, vector engine stalls rose from 60.6\% to 73.7\%. GPU reads fell from 58.0 to 37.8 GB/s while the L3 miss ratio stayed near 75\%. A busy engine can be waiting on data.
+
+Intel Advisor's GPU Roofline support list omitted this Xe3 iGPU. We used VTune 2026.7 in native mode with ITT timing gates and a separate NPU process. The trace reported 13,436 and 13,440 instances of the same $256\times2\times8$ GEMM. We use kernel profiles for attribution and uninstrumented runs for performance.
+
+\note{Scope. One ASUS NUC 16 Pro running Ubuntu 24.04.4, kernel 7.0.0-31, Xe and intel\_vpu. The 20 ms sampler could miss short clock excursions. Cache, fabric and power effects may coexist. An implausible package counter reading prevented reliable energy analysis.}
+
+\newpage
+\chapterline{02\quad HARDWARE LIMITS}{Decode reuses weights across a batch}
+
+Two 48 GiB DDR5 modules run at 5,600 MT/s on separate 64-bit controllers. Their combined theoretical bandwidth is $2\times 8\times 5.6=89.6$ GB/s. The CPU, GPU and NPU share that physical memory. A checked OpenCL copy between two 256 MiB buffers sustained \textbf{77.06 GB/s} at the median of seven windows. The controllers reported 77.22 GB/s. A 64 MiB version sustained 77.68 GB/s.
+
+The integrated Xe3 GPU has four Xe cores and reports 32 vector engines. OpenVINO estimates peaks of 2.51 TFLOP/s FP32, 20.07 TFLOP/s FP16 and 40.14 TOP/s INT8. An OpenVINO FP16 matrix multiplication with resident inputs achieved 4.12, 5.11 and 6.04 TFLOP/s for square dimensions 1,024, 2,048 and 4,096 respectively. The FP16 test is one achievable kernel reference. Compressed projections can dynamically quantize activations and use a different execution path.
+
+\fig{roofline}
+\note{Figure 2. Seven trials per shape. Blue points represent 32 decode steps at 512 tokens. Orange points represent single-sequence prefill at 128, 512, 1,024 and 2,048 tokens. Sloped line from measured copy throughput. Flat references show reported peaks and a measured FP16 GEMM.}
+
+\subhead{What the axes mean}
+We count a multiply and add as two useful operations. With hidden size $h=1536$, KV width $k=256$ and feed-forward width $f=8960$, the 28 layers contain $28(2h^2+2hk+3hf)=1.310$ billion projection weights. Each predicted token adds a $1536\times151936$ vocabulary projection. Attention adds $4h$ operations per layer and causal query--key pair. We omit normalization, softmax, conversions and other elementwise work. These are algorithmic estimates across mixed precisions.
+
+For each window we divide useful operations by measured IMC bytes and elapsed time. Compute and memory references are work divided by the chosen peak and bytes divided by copy throughput. They overlap in the roofline model. At 512 tokens, batch one uses 3.46 operations/byte and moves 918 MB per decode step. Batch eight uses 23.89 operations/byte and moves 1,064 MB per step across eight sequences. Aggregate throughput rises 5.5-fold, while latency per step rises from 13.47 to 19.50 ms.
+
+For batch one at 512 tokens, the 32 decode steps consumed 431 ms. Streaming their measured bytes would take 381 ms, while their useful work at the optimistic INT8 peak would take 2.53 ms. Prefill took 75.9 ms against 41.3 ms for traffic and 34.0 ms for arithmetic. Decode sits closer to the bandwidth reference. Prefill leaves room for mixed precision, attention, intermediate traffic and runtime overhead.
+
+\note{An FP16 key and value occupy 28,672 bytes per token across layers. The analytical table also gives logical residual input/output bytes, final logits and one weight pass. These quantities can overlap or hit cache and are never added to measured traffic. Concurrent windows are excluded from the roofline.}
+
+\newpage
+\chapterline{03\quad OPERATOR PROFILES}{Where the pipeline spends time}
+
+\subhead{Embedding and reranking}
+Each encoder was resident before timing. We used the same 12 SQuAD questions and their retrieved candidates after one warmup. CPU, GPU and NPU runs used the same FP16 exports. Only the NPU reranker applies the previously validated single-row embedding substitution. The GPU-only batch sweep included 1, 5, 10 and 20 candidates at 256 tokens.
+
+\begin{center}\small\sffamily
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+Workload & Median (ms) & p95 (ms) & Items/s & DRAM GB/s & CPU cores\\\midrule
+Embed one query, CPU & 7.90 & 8.09 & 126 & 10.4 & 3.85\\
+Embed one query, GPU & 1.56 & 1.67 & 634 & 29.6 & 1.00\\
+Embed one query, NPU & 2.37 & 2.47 & 419 & 17.7 & 0.20\\
+\midrule
+Rerank 20, CPU & 2,049.35 & 2,056.11 & 9.8 & 4.5 & 4.02\\
+Rerank 20, GPU & 101.55 & 103.90 & 198 & 55.8 & 1.03\\
+Rerank 20, NPU & 162.10 & 165.09 & 123 & 50.2 & 0.08\\
+Rerank 15 GPU + 5 NPU & 95.88 & 97.76 & 216 & 61.8 & 1.03\\\bottomrule
+\end{tabular*}
+\end{center}
+\note{Table 1. Items are queries for embedding and individual pairs for reranking. CPU cores are process CPU seconds per elapsed second. The CPU process used roughly four cores under the recorded environment.}
+
+GPU reranking took 6.67 ms to tokenize and 94.91 ms to infer at the median. The host supplied 81,920 bytes of token IDs and masks and read 80 bytes of scores. These tensor sizes do not measure physical copies. A separate GPU profile attributed 61.6 ms to fully connected layers and 15.5 ms to GEMMs in the second measured request. NPU profiles exposed attention, DPU matrix multiplication and DMA tasks. Plugin time totals can overlap and exceed wall time.
+
+\fig{split-timeline}
+\note{Figure 3. Fastest and slowest of 12 split requests. Bars are synchronized host call intervals around inference. The dashed line marks the return of the merged scores. The intervals include runtime and transfer overhead.}
+
+The median GPU branch took 89.03 ms and the median NPU branch took 55.97 ms. The median interval from GPU completion to the merged return was only 0.115 ms. Optimizing the final join offers little leverage here. The split reduced median stage time, with peak process RSS rising from 1.58 to 4.05 GiB in these isolated runs.
+
+\newpage
+\chapterline{04\quad WEIGHT COMPRESSION}{Group size changes the quality tradeoff}
+
+We made eight primary exports of one pinned Qwen2.5-1.5B-Instruct checkpoint with Optimum Intel and NNCF. Re-exporting the deployed symmetric channel-wise model reproduced the SHA-256 of its weight file. All INT4 variants in Table 2 compress the transformer projections and retain an 8-bit embedding/output table. The additional full-layer variants in Figure 4 test compressing that table as well.
+
+\begin{center}\small\sffamily
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
+GPU weights & MB & Load (s) & GTT (MiB) & TTFT & TPOT & Median & p95\\\midrule
+FP16 & 3,087.4 & 2.10 & 3,350 & 196 & 41.68 & 1,490 & 1,568\\
+INT8 & 1,546.4 & 2.00 & 1,796 & 165 & 21.90 & 846 & 938\\
+INT4 sym., channel & 890.7 & 1.59 & 1,122 & 147 & 14.03 & 582 & 617\\
+INT4 asym., channel & 891.0 & 1.73 & 1,122 & 155 & 14.23 & 596 & 658\\
+INT4 sym., 128 & 909.9 & 1.77 & 1,158 & 163 & 14.38 & 609 & 747\\
+INT4 asym., 128 & 915.0 & 1.95 & 1,176 & 194 & 14.47 & 647 & 868\\
+INT4 sym., 64 & 930.3 & 1.78 & 1,202 & 180 & 15.86 & 672 & 766\\
+INT4 asym., 64 & 940.6 & 2.02 & 1,238 & 221 & 16.50 & 733 & 900\\\bottomrule
+\end{tabular*}
+\end{center}
+\note{Table 2. Stock GenAI, median 1,037 input tokens and exactly 32 greedy output tokens. Last four columns in ms, with TPOT per token. Fifteen requests across three process launches per row. GTT is peak resident graphics memory during these requests. Load includes compilation with runtime caches available.}
+
+\fig{precision}
+\note{Figure 4. Left, median GenAI decode time with and without concurrent NPU reranking. Right, answer F1 on the same 48 HotpotQA prompts. We freeze retrieval, allow EOS and cap answers at 32 tokens. Full denotes an additional intervention on embedding and output weights.}
+
+\textbf{The fastest standard export had a quality cost.} Channel-wise symmetric INT4 reduced isolated time per token by 66.3\% versus FP16, but its F1 was 0.238 versus 0.530. With groups of 128, F1 reached 0.520 for 0.35 ms more per token. The paired 95\% bootstrap intervals for the F1 difference from FP16 were $[-0.399,-0.190]$ and $[-0.080,0.059]$ respectively. A small sample cannot establish equivalence.
+
+The separate direct probe measured 3,133, 1,595 and 933 MB of IMC traffic per step for FP16, INT8 and channel-wise symmetric INT4. Lower storage reduced measured traffic. OpenVINO reported dynamic activation quantization in compressed paths. It did not isolate fused weight unpacking cost or establish native four-bit arithmetic. GenAI did not expose its default KV cache precision.
+
+\newpage
+\chapterline{05\quad GENERATOR OPTIMIZATION}{A smaller vocabulary projection}
+
+\subhead{Why change the output weights?}
+The standard INT4 export retains a 233 MB table shared by token embedding and output prediction. An OpenVINO profile attributed 2.89 ms per step to the vocabulary projection. VTune showed a matching $37{,}984\times4\times4$ GEMM roughly once per step. This made the table an attractive target even after most of the model had been compressed.
+
+We added the Optimum \code{--all-layers} option and exported the two symmetric variants again. The new IR stores the shared table in four bits too. This changes both input embeddings and output scores. The separate large GEMM no longer appeared in VTune under the old launch shape. The projection still executes. OpenVINO reported 2.89 versus 1.51 ms for group 128. Direct decode traffic fell from 958 to 845 MB per step.
+
+\begin{center}\small\sffamily
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
+INT4 variant & MB & Alone & With NPU & Tok/s & p95 (ms) & EM & F1\\\midrule
+Channel & 890.7 & 14.00 & 22.38 & 71.4 & 616 & .063 & .238\\
+Channel, full & 773.8 & 12.58 & 19.85 & 79.5 & 571 & .083 & .222\\
+Group 128 & 909.9 & 14.40 & 23.00 & 69.4 & 748 & .417 & .520\\
+Group 128, full & 796.4 & 12.94 & 20.44 & 77.3 & 706 & .375 & .495\\\bottomrule
+\end{tabular*}
+\end{center}
+\note{Table 3. Separate matched repeat of both controls and interventions. Alone and With NPU report median GPU ms/token. Tok/s and 32-token request p95 use isolated GenAI. Each timing cell contains five prompts in each of three process launches. EM and F1 use the same 48 questions as Figure 4.}
+
+\textbf{Full compression saved 10.1\% per token for group 128.} Resident GPU memory fell from 1,158 to 1,054 MiB. Across three launches, the standard deviation of median TPOT was 0.030 ms for the control and 0.048 ms for the full variant. With concurrent NPU reranking the improvement was 11.1\%. Both remained sensitive to contention. The paired F1 difference was $-0.025$ with a 95\% bootstrap interval of $[-0.100,0.038]$.
+
+\subhead{Separate traffic savings from conversion cost}
+We isolated the first feed-forward up projection and expanded the same group-128 weights before compilation. For one input row, expanded FP16 took 380 $\mu$s and moved 27.6 MB per call. Packed weights took 121 $\mu$s and 7.3 MB with activation quantization disabled, or 123 $\mu$s with the automatic INT8 path. For 1,024 rows all three medians were within 0.4\% of 6.31 ms. Each median covers nine shuffled windows. Kernel choice and data movement change together, so this test cannot price fused unpacking alone.
+
+\subhead{Check the numerical path}
+On 16 fixed prompts the first predicted token matched FP16 in 14 cases for INT8, six for channel-wise INT4, 13 for group 128 and 12 for its full variant. For one input per export, computing only the last logit position retained the top token in all ten models. The minimum cosine similarity to the original last-position logits was 0.9976. This checks the stage probe on one case per model. The answer evaluation used unmodified GenAI.
+
+\subhead{Separate device checks}
+The deployed model on CPU took 2,971 ms to the first token and 19.13 ms per subsequent token at the longer prompt length. Its median total was 3,567 ms over three requests. The corresponding GPU median was 582 ms. All optimization comparisons above hold the GPU fixed.
+
+Six of the eight standard exports ran on the NPU. Each answered Paris for the capital of France. Channel-wise symmetric INT4 took 17.76 ms/token at the short length. INT8 and asymmetric channel-wise INT4 exceeded 480 ms/token. Symmetric group 64 took 6.56 s to first token. Both grouped asymmetric exports failed compilation with \code{ZE\_RESULT\_ERROR\_INVALID\_ARGUMENT}.
+
+\note{NPU tests used two short timing requests per successful model, in separate processes. The driver and compiler versions matter. The warmup is a sanity check only.}
+
+\newpage
+\chapterline{06\quad RERANKER OPTIMIZATION}{How much padding is worth removing?}
+
+The 20-row reranker spent about 95 ms in GPU inference and supplied just 80 KiB of input tensors. The existing code already reused requests and compiled models, tested host tensors and ran split inference asynchronously. We targeted work on padded tokens inside the large layers. The split profile on page 3 also left little time to save at the final join.
+
+The new GPU path tokenizes all 20 pairs once, truncating only the passage as before. It sorts rows by valid length, groups five or ten at a time, and chooses a resident 128-, 192- or 256-token model for each group. All nonpadding tokens survive. The runner restores the original candidate order before ranking.
+
+\begin{center}\small\sffamily
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+Strategy & p50 & p95 & Mean change & GB/query & Queries/s & Max error\\\midrule
+GPU, one batch & 100.67 & 103.93 & --- & 5.65 & 9.94 & 0\\
+GPU, four fixed batches & 105.80 & 108.91 & $+5.1\%$ & 5.26 & 9.46 & 0\\
+GPU, two compact batches & 92.58 & 108.76 & $-5.1\%$ & 4.99 & 10.48 & 0\\
+GPU, four compact batches & 93.70 & 110.15 & $-6.3\%$ & 4.63 & 10.61 & 0\\
+Adaptive 15/5 split & 94.85 & 97.47 & $-7.3\%$ & 5.90 & 10.72 & .0271\\\bottomrule
+\end{tabular*}
+\end{center}
+\note{Table 4. Resident stage replay on 32 SQuAD development queries. Three shuffled rounds, 96 timings per strategy. Latencies in ms. Mean change is relative to the original GPU batch. GB/query is median system traffic. Error is maximum absolute score change over all candidate pairs.}
+
+\subhead{The cost of extra launches}
+Splitting into four groups while keeping width 256 raised mean latency by 5.1\%. Shorter shapes recovered that cost in the mean, yet p95 increased by 6.22 ms. All 1,920 GPU scores for each variant matched the reference. The cross-device split preserved all 96 ordered top threes with small score differences.
+
+We chose groups of five by mean time among compact candidates with identical rankings and maximum score error below 0.1. In the 18 cases with an average width of 240, the mean improvement was just 0.09\%. The six full-width cases slowed by 6.37\%. At average width 224 or less the savings in each bin were at least 6.9\%.
+
+The guarded variant falls back to one 20-row batch unless the four groups remove at least 12.5\% of positions relative to a $20\times256$ input. It needs one additional resident model. We fixed this threshold before the separate HotpotQA evaluation.
+
+
+
+\subhead{The apparent winner changed with compilation order}
+On 32 HotpotQA queries, the guard fell back in only three of 96 calls. Yet the first replay showed a 25 ms difference between the two variants. We reversed the construction order in one control. In another we compared the same two code paths using identical compiled requests for every shared shape.
+
+\begin{center}\small\sffamily
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}\toprule
+Compiled models & Original GPU & Compact & Guarded\\\midrule
+Compact created first & 98.80 & 112.52 & 87.51\\
+Guarded created first & 98.57 & 87.73 & 111.89\\
+Shared requests & 98.71 & 132.04 & 131.41\\\bottomrule
+\end{tabular*}
+\end{center}
+\note{Table 5. Median resident stage ms over three shuffled rounds per row. Every compact and guarded score matched the original GPU score in all three replays.}
+
+The faster independent instance was the one created second. With shared requests the guard saved less than 1 ms at the median and both paths were slower than the original. This rules out the guard as the explanation for the large gap. Compilation, allocation and runtime state remain confounded. We rely on fresh-process pipeline comparisons for deployment decisions.
+
+\newpage
+\chapterline{07\quad FULL PIPELINE}{Shorter answers explain most of the gain}
+
+We replayed 32 HotpotQA questions disjoint from the 48-prompt precision study. Each strategy ran in a new process per seed with one warmup, the same candidate IDs and three matched orders. One client ran sequentially. Two clients waited for their own answers, with retrieval and generation in separate workers. The 42 trials contain 1,344 timed requests but only 32 unique questions.
+
+\begin{center}\small\sffamily
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
+& \multicolumn{2}{c}{One client} & \multicolumn{5}{c}{Two clients}\\\cmidrule(lr){2-3}\cmidrule(l){4-8}
+Strategy & p95 & Q/s & p50 & p95 & Q/s & RSS & F1\\\midrule
+Original GPU & 591 & 2.51 & 775 & 1,127 & 2.57 & 1.68 & .291\\
+Fixed 15/5 & 574 & 2.59 & 744 & 1,095 & 2.67 & 3.79 & .291\\
+Frozen policy & 573 & 2.60 & 736 & 1,088 & 2.68 & 2.80 & .288\\
+Compact GPU & 616 & 2.32 & 823 & 1,179 & 2.40 & 2.40 & .291\\
+Guarded GPU & 616 & 2.33 & 820 & 1,175 & 2.41 & 2.70 & .291\\
+GPU, group 128 & 326 & 4.11 & 446 & 596 & 4.31 & 1.71 & .437\\
+GPU, group 128 full & 306 & 4.33 & 428 & 543 & 4.54 & 1.70 & .497\\\bottomrule
+\end{tabular*}
+\end{center}
+\note{Table 6. Means of per-seed statistics in ms and queries/s. RSS is maximum serving process memory in GiB. Frozen policy uses 15/5 with one client and 10/10 with two. Only the last two rows change generator weights. Each uses the original GPU reranker.}
+
+The two-client policy changed the ordered top three for one question per seed. Recall stayed at 0.859 across all strategies. The two GPU batching variants preserved every ranking and recorded answer. With two clients the guarded reranker averaged 209 ms versus 125 ms for the original GPU batch. Breaking a large batch into four calls did not pay off in the full pipeline.
+
+\fig{stopping}
+\note{Figure 5. Identical questions, contexts and GPU placement. Panel A stops at EOS or 32 tokens. Panel B uses nine additional trials (288 requests) with EOS ignored. Only natural answers contribute to quality scores.}
+
+The deployed model produced 17.70 tokens on average. Group 128 produced 5.33 and its full variant 4.97. Natural two-client p95 fell by 51.8\% for the full variant versus the deployed model. With outputs fixed, that improvement was \textbf{4.6\%}. The three fixed-length p95 values ranged from 1,212 to 1,219 ms for the deployed model and 1,156 to 1,165 ms for the full variant. Comparing the two group-128 exports at fixed length gives a 7.2\% reduction.
+
+\subhead{Deployment decision}
+Keep the current default and make both grouped variants selectable. The full variant merits a larger quality evaluation. Its F1 advantage over standard group 128 on these 32 questions reversed on the separate 48-prompt set. The three seeds measure timing variation on the same questions.
+
+\note{Reproduction. The repository's \code{results/hardware/} directory contains the audit, tool versions, hardware sources, raw measurements, verification record and tables. The original placement reports remain unchanged.}
+
+
+\newpage
+\chapterline{08\quad SPECULATIVE DECODING}{Can a draft save enough GPU work?}
+
+We kept the full group-128 Qwen2.5-1.5B target on the GPU. We compared autoregressive generation, prompt lookup and a Qwen2.5-0.5B draft on either the GPU or CPU. The draft used the same compression settings and vocabulary. OpenVINO rejected the SDPA backend for this draft pair on GPU. All four methods therefore used paged attention, including the baseline.
+
+Each of three seeds supplied two summarization prompts and two copying prompts, each with 512 source tokens. Copying favors reuse of input text. We used greedy generation, ignored EOS, and requested 32 and 128 output tokens from each method in the same order within a seed. Another block ran one long request of each type with the NPU reranker active. The resulting 120 timings cover 12 distinct prompts.
+
+\begin{center}\small\sffamily
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}\toprule
+Task & Decoder & 32 tokens & 128 tokens & With NPU & Tok/s & Exact\\\midrule
+Summary & Autoregressive & 472 & 1,670 & 2,656 & 80 & 15/15\\
+ & Prompt lookup & 385 & 1,242 & 1,920 & 109 & 1/15\\
+ & GPU draft & 579 & 1,911 & 2,953 & 70 & 1/15\\
+ & CPU draft & 1,079 & 2,625 & 4,079 & 50 & 1/15\\\midrule
+Copy & Autoregressive & 471 & 1,676 & 2,629 & 80 & 15/15\\
+ & Prompt lookup & 226 & 598 & 816 & 262 & 9/15\\
+ & GPU draft & 436 & 1,412 & 1,843 & 98 & 10/15\\
+ & CPU draft & 879 & 2,020 & 2,728 & 67 & 10/15\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\note{Table 7. Median wall time in ms for six isolated requests per length and three 128-token requests under load. Tok/s measures isolated decode after the first token at length 128. Exact counts identical decoded text versus the paired autoregressive control over all 15 requests in each row.}
+
+\subhead{Where the time went}
+At 128 output tokens, the GPU draft achieved 42.4\% acceptance on summaries and 73.0\% on copies. This yielded 1.64 and 2.78 accepted tokens per recorded iteration after prefill, a proxy for verification passes. On summaries the GPU draft spent a median 1,067 ms in inference and the target spent 799 ms. The target averaged 15.5 ms per later inference, excluding the first two. The extra draft time outweighed the reduction in target calls.
+
+The CPU draft accepted 47.1\% of proposals on long summaries but spent 1,825 ms on draft inference alone. Peak process RSS rose from 1.19 to 1.84 GiB. Keeping the draft on the GPU instead raised peak graphics residency from 1,018 to 1,418 MiB. NPU traffic slowed all four methods. The GPU draft's later target inferences rose to 23.8 ms under load.
+
+\subhead{Correctness determines whether to use the speedup}
+Prompt lookup lowered long summary latency by 25.6\% and long copy latency by 64.3\%. Yet only 10 of its 30 complete text hashes matched autoregression. Both learned drafts matched 11 of 30. No speculative method reproduced any of the six isolated 128-token summaries exactly. These differences do not by themselves establish a loss of answer quality. They prevent a claim of identical generation. Keep speculation disabled pending separate quality tests and investigation of the first divergent token.
+
+\note{The draft proposed up to four tokens per step. Lookup used matching sequences of up to three tokens. OpenVINO exposed learned-draft counters and per-model durations. The runtime provided no comparable proposal count for prompt lookup. Detailed medians, p95, memory, controller traffic and output hashes are available in the accompanying tables and raw records.}
+
+\end{document}

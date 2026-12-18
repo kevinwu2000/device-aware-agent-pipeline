@@ -1,0 +1,66 @@
+{
+  "choices": [
+    {
+      "placement": "gpu",
+      "cap": 2,
+      "wait": 0,
+      "eligible": false,
+      "qps": 4.302098443600461,
+      "p95": 2029.1706967866048
+    },
+    {
+      "placement": "gpu",
+      "cap": 4,
+      "wait": 0,
+      "eligible": false,
+      "qps": 4.302202018302749,
+      "p95": 2036.437577009201
+    },
+    {
+      "placement": "gpu",
+      "cap": 4,
+      "wait": 20,
+      "eligible": true,
+      "qps": 4.730274218420641,
+      "p95": 1937.4702986562625
+    },
+    {
+      "placement": "15",
+      "cap": 2,
+      "wait": 0,
+      "eligible": false,
+      "qps": 4.480451224049366,
+      "p95": 1974.4527279399335
+    },
+    {
+      "placement": "15",
+      "cap": 4,
+      "wait": 0,
+      "eligible": false,
+      "qps": 4.487973021284867,
+      "p95": 1964.611719129607
+    },
+    {
+      "placement": "15",
+      "cap": 4,
+      "wait": 20,
+      "eligible": true,
+      "qps": 4.904834995824803,
+      "p95": 1849.361728783697
+    }
+  ],
+  "selected": {
+    "placement": "15",
+    "cap": 4,
+    "wait": 20,
+    "eligible": true,
+    "qps": 4.904834995824803,
+    "p95": 1849.361728783697
+  },
+  "unbatched_8client_qps": 4.910692715066639,
+  "rates": [
+    3.2,
+    4.7,
+    5.9
+  ]
+}

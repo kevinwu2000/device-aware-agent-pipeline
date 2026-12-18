@@ -1,0 +1,36 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[letterpaper,left=.85in,right=.85in,top=.83in,bottom=.82in,headheight=14pt,headsep=17pt,footskip=27pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,graphicx,xcolor}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,urlcolor=blueink,linkcolor=blueink]{hyperref}
+\definecolor{ink}{HTML}{152C40}
+\definecolor{blueink}{HTML}{1C67AB}
+\definecolor{teal}{HTML}{007C70}
+\definecolor{muted}{HTML}{50677A}
+\definecolor{rulegray}{HTML}{C7D4DD}
+\color{ink}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\bfseries\color{teal}EDGE INFERENCE\quad /\quad SERVING SYSTEMS}
+\fancyhead[R]{\footnotesize\sffamily\color{muted}December 2026}
+\fancyfoot[L]{\scriptsize\sffamily\color{muted}Core Ultra 7 356H\quad /\quad OpenVINO 2026.4.1\quad /\quad Qwen2.5-1.5B-Instruct}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.5pt}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\chapterline}[2]{\noindent{\sffamily\bfseries\color{teal}\small #1}\par\vspace{1pt}{\fontsize{22}{25}\selectfont\sffamily\bfseries #2\par}\vspace{4pt}}
+\newcommand{\subhead}[1]{\par\vspace{3pt}{\large\sffamily\bfseries #1}\par\vspace{-2pt}}
+\newcommand{\note}[1]{{\footnotesize\sffamily\color{muted}#1\par}}
+\newcommand{\fig}[1]{\par\smallskip\noindent\includegraphics[width=\linewidth]{../../results/hardware/figures/#1.pdf}\par}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\hypersetup{pdftitle={Serving useful answers on a shared-memory PC},pdfauthor={Cheng-Yang Wu}}
+
+\newcommand{\newfig}[1]{\par\smallskip\noindent\includegraphics[width=\linewidth]{../../results/integrated/figures/#1.pdf}\par}
+\newcommand{\dataref}[1]{\vfill\note{\textbf{Evidence}\quad #1}}
+\newcommand{\starttab}[1]{\begin{center}\small\sffamily\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}
+\newcommand{\stoptab}{\bottomrule\end{tabular*}\end{center}}
+\begin{document}
+\input{opening}
+\input{evidence}
+\input{evaluation}
+\end{document}

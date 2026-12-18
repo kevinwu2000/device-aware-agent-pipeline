@@ -1,0 +1,4 @@
+# CPU-only checks and analysis. Hardware inference has its own setup guide.
+numpy
+matplotlib
+pandas

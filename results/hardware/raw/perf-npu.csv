@@ -1,0 +1,13 @@
+# started on Tue Dec 15 23:27:15 2026
+
+12484.68,msec,task-clock,12484680215,100.00,,
+7098,,context-switches,12484682974,100.00,,
+444,,cpu-migrations,12484685081,100.00,,
+36987148866,,cpu_atom/cycles/,445559631,3.00,,
+45090988489,,cpu_core/cycles/,12039127609,98.00,,
+48204786167,,cpu_atom/instructions/,445563041,3.00,,
+64490040806,,cpu_core/instructions/,12039127609,98.00,,
+1455623718,,cpu_atom/cache-references/,445565909,3.00,,
+586262810,,cpu_core/cache-references/,12039127609,98.00,,
+493933316,,cpu_atom/cache-misses/,445568982,3.00,,
+305644536,,cpu_core/cache-misses/,12039127609,98.00,,

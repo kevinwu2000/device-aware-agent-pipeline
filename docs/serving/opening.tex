@@ -1,0 +1,20 @@
+\chapterline{01\quad SYSTEMS STUDY}{Serving useful answers on a shared-memory PC}
+{\sffamily\color{muted}Cheng-Yang Wu\par}
+\medskip
+\textbf{A grouped INT4 generator with a fixed 15/5 GPU--NPU reranker cut response p95 by 48.0\% and increased throughput by 55.4\% versus the original GPU pipeline.} These are paired means over one and two closed clients and three orders of 96 new HotpotQA questions. Answer F1 rose from .355 to .551. Retrieval recall stayed at .844. The selected configuration uses about 3.80 GiB of process memory, more than twice the original.
+
+\newfig{ablation}
+\note{Figure 1. Mean trial p95 with the range of three orders. Each bar uses the same 96 questions. The 10/10 row forces the same placement the historical policy selects for two clients.}
+
+\subhead{Why the difference between the panels matters}
+With two clients, natural p95 fell from 1,068 to 542 ms. Average generation length fell from 13.71 to 5.02 tokens. With exactly 32 output tokens, p95 moved from 1,204 to 1,213 ms. The selected system more often delivered a short, correct answer. It did not execute 32 tokens faster than the original.
+
+\subhead{Decision and limits}
+For interactive QA with room for a second resident accelerator model, use the fixed 15/5 split and standard symmetric group-128 Qwen. With less memory, the same generator on GPU alone preserved quality and reached 564 ms at two clients. Adding conditional placement did not reliably improve on the fixed split. Continuous batching improved some longer-output and bursty timings but lost answer quality on the independent test.
+
+\textbf{Scope.} The integrated experiments recorded 36,576 timed requests across 303 windows in 106 process launches. These include repeated passes over 48 development and 96 held-out questions. A separate replay through the local answer interface matched all 96 rankings, answers and output lengths.
+
+\textbf{Reading the evidence.} Pages 2--3 narrow the placement decision and resolve a correctness issue. Pages 4--6 connect hardware stalls to weight compression and reuse. Pages 7--8 explain the frozen choice and serving controls. The remaining pages compare complete responses, queues and capacity. Earlier cohorts provide diagnosis and context. The final comparisons all use the new matched test.
+
+\dataref{New results under \texttt{results/integrated/}. The earlier placement study was joint work with Ting-Yu Yu, Jonas Tsai and Vincent Chen. The validated alternative is opt-in and the historical deployment file is unchanged.}
+\newpage

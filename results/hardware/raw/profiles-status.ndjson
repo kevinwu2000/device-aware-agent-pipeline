@@ -1,0 +1,16 @@
+{"name": "ops-fp16", "cmd": ["-m", "hardware.generation", "ops-fp16.ndjson", "--model", "fp16", "--profile", "--reps", "1", "--steps", "16"], "code": 0, "duration": 4.923670291900635}
+{"name": "direct-fp16", "cmd": ["-m", "hardware.generation", "direct-fp16.ndjson", "--model", "fp16", "--reps", "5", "--steps", "32"], "code": 0, "duration": 11.00292158126831}
+{"name": "ops-int8", "cmd": ["-m", "hardware.generation", "ops-int8.ndjson", "--model", "int8", "--profile", "--reps", "1", "--steps", "16"], "code": 0, "duration": 4.026615381240845}
+{"name": "direct-int8", "cmd": ["-m", "hardware.generation", "direct-int8.ndjson", "--model", "int8", "--reps", "5", "--steps", "32"], "code": 0, "duration": 7.341119766235352}
+{"name": "ops-i4scw", "cmd": ["-m", "hardware.generation", "ops-i4scw.ndjson", "--model", "i4scw", "--profile", "--reps", "1", "--steps", "16"], "code": 0, "duration": 2.7229514122009277}
+{"name": "direct-i4scw", "cmd": ["-m", "hardware.generation", "direct-i4scw.ndjson", "--model", "i4scw", "--reps", "5", "--steps", "32"], "code": 0, "duration": 5.4835429191589355}
+{"name": "ops-i4acw", "cmd": ["-m", "hardware.generation", "ops-i4acw.ndjson", "--model", "i4acw", "--profile", "--reps", "1", "--steps", "16"], "code": 0, "duration": 2.874509811401367}
+{"name": "direct-i4acw", "cmd": ["-m", "hardware.generation", "direct-i4acw.ndjson", "--model", "i4acw", "--reps", "5", "--steps", "32"], "code": 0, "duration": 5.632491111755371}
+{"name": "ops-i4s128", "cmd": ["-m", "hardware.generation", "ops-i4s128.ndjson", "--model", "i4s128", "--profile", "--reps", "1", "--steps", "16"], "code": 0, "duration": 3.326315402984619}
+{"name": "direct-i4s128", "cmd": ["-m", "hardware.generation", "direct-i4s128.ndjson", "--model", "i4s128", "--reps", "5", "--steps", "32"], "code": 0, "duration": 6.234524965286255}
+{"name": "ops-i4a128", "cmd": ["-m", "hardware.generation", "ops-i4a128.ndjson", "--model", "i4a128", "--profile", "--reps", "1", "--steps", "16"], "code": 0, "duration": 3.5264523029327393}
+{"name": "direct-i4a128", "cmd": ["-m", "hardware.generation", "direct-i4a128.ndjson", "--model", "i4a128", "--reps", "5", "--steps", "32"], "code": 0, "duration": 6.489948987960815}
+{"name": "ops-i4s64", "cmd": ["-m", "hardware.generation", "ops-i4s64.ndjson", "--model", "i4s64", "--profile", "--reps", "1", "--steps", "16"], "code": 0, "duration": 3.125765562057495}
+{"name": "direct-i4s64", "cmd": ["-m", "hardware.generation", "direct-i4s64.ndjson", "--model", "i4s64", "--reps", "5", "--steps", "32"], "code": 0, "duration": 6.2886412143707275}
+{"name": "ops-i4a64", "cmd": ["-m", "hardware.generation", "ops-i4a64.ndjson", "--model", "i4a64", "--profile", "--reps", "1", "--steps", "16"], "code": 0, "duration": 3.475320816040039}
+{"name": "direct-i4a64", "cmd": ["-m", "hardware.generation", "direct-i4a64.ndjson", "--model", "i4a64", "--reps", "5", "--steps", "32"], "code": 0, "duration": 6.637551784515381}

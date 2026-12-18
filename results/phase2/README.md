@@ -14,7 +14,7 @@ The final comparison completed **116 trials** on the NUC across the policy and f
 
 All-iGPU also reached 81.5% recall. Against that simpler baseline, the policy increased throughput by 1.2% for one client and 1.5% for two clients. In bursty traffic the policy itself runs all-iGPU. At 2.5 offered requests/s, the fixed 18/2 longest method had a lower pooled p95 (6.49 s versus 7.21 s for the policy) and used more peak process memory (3.54 versus 2.11 GiB). That result is a candidate for a future rule and was observed after policy selection. The published policy remains the one frozen before evaluation.
 
-The [final report PDF](../../paper/final/final_report.pdf) presents both phases. For the underlying measurements, start with the [per-workload results and fixed baselines](DEC02_RESULTS.md). The [paired CSV](dec02-policy-comparisons.csv) gives the individual timing seeds and quality intervals. The [verification record](dec02-verification.json) counts 56 development trials and 60 held-out trials with matched candidate IDs and request order.
+The [final report PDF](../../docs/placement/final_report.pdf) presents both phases. For the underlying measurements, start with the [per-workload results and fixed baselines](DEC02_RESULTS.md). The [paired CSV](dec02-policy-comparisons.csv) gives the individual timing seeds and quality intervals. The [verification record](dec02-verification.json) counts 56 development trials and 60 held-out trials with matched candidate IDs and request order.
 
 ## What we ran
 

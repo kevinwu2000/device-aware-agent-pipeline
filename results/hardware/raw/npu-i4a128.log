@@ -1,0 +1,25 @@
+[ERROR] 23:16:40.660 [vpux-compiler] Got Diagnostic at loc(fused<{name = "module", type = "Module"}>["module"]) : StopLocationVerifierPass Pass failed : Found 142 duplicated names after full verification
+loc(fused<{name = "module", type = "Module"}>["module"]): error: StopLocationVerifierPass Pass failed : Found 142 duplicated names after full verification
+[ERROR] 23:16:40.671 [vpux-compiler] Failed Pass StopLocationVerifierPass on Operation loc(fused<{name = "module", type = "Module"}>["module"])
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/data/project-01/runs/2026-12-15_2239-hardware/code/scripts/hardware/quant.py", line 131, in <module>
+    main()
+  File "/data/project-01/runs/2026-12-15_2239-hardware/code/scripts/hardware/quant.py", line 101, in main
+    llm.pipe = genai.LLMPipeline(str(path), a.device, **options)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Exception from src/inference/src/cpp/core.cpp:117:
+Exception from src/inference/src/dev/plugin.cpp:54:
+Exception from src/inference/src/dev/plugin.cpp:54:
+Exception from src/plugins/intel_npu/src/plugin/src/plugin.cpp:560:
+Exception from src/plugins/intel_npu/src/compiler_adapter/src/ze_graph_ext_wrappers.cpp:425:
+Compilation failed. Level0 pfnCreate2 result: ZE_RESULT_ERROR_INVALID_ARGUMENT, code 0x78000004 - generic error code for invalid arguments . [NPU_DRV] Driver reports a failure from vclAllocatedExecutableCreate2, return code: 2013265924
+[NPU_VCL] Compiler returned msg:
+Compilation failed
+
+
+
+
+
+

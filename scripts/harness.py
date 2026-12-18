@@ -13,7 +13,7 @@ the config, environment info (load average, available memory) and the
 measurements. The first inference after compiling a shape is recorded as cold
 (rep=-1); later reps are warm. --cold additionally bypasses the NPU driver's
 compile cache, so load_s is a true compile (GPU: the runner sets
-NEO_CACHE_PERSISTENT=0). Full matrices go through run_phase1*.sh, which create a
+NEO_CACHE_PERSISTENT=0). Full matrices go through phase1/run_phase1*.sh, which create a
 write-once run folder.
 
 Stage rows also carry: a latency breakdown (tokenize / set_input / infer /
@@ -144,7 +144,8 @@ def stage_S3(a, w):
 
 
 # ---------------------------------------------------------------- end to end
-def e2e(a, w, *, reranker_factory=None, questions=None, index_factory=None, trace_ranking=False):
+def e2e(a, w, *, reranker_factory=None, questions=None, index_factory=None, trace_ranking=False,
+        fixed_output=False):
     m = dict(kv.split("=") for kv in a.map.split(","))
     mon = ResourceMonitor(interval_s=0.05)
     idx = (index_factory or Index)()
@@ -181,7 +182,7 @@ def e2e(a, w, *, reranker_factory=None, questions=None, index_factory=None, trac
         return t0, times, prompt
 
     def back(i, q, t0, times, prompt):
-        r = llm.generate(prompt, max_new_tokens=32)
+        r = llm.generate(prompt, max_new_tokens=32, ignore_eos=fixed_output)
         em, f1 = em_f1(r["text"].strip(), q["answers"])
         w(dict(base, qi=i, qid=q["qid"], **times, s3_ms=r["wall_s"] * 1e3,
                ttft_ms=r["ttft_ms"], tpot_ms=r["tpot_ms"], ipc_ms=r.get("ipc_ms"), in_tokens=r["in_tokens"],
